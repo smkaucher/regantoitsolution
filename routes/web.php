@@ -4,10 +4,18 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
-// Public pages built in React (Inertia). Add a page here once it is converted (and remove it from BLADE_PATHS in
-// resources/js/lib/links.js); the others are still Blade.
+// The public pages, built in React (Inertia): resources/js/Pages. The admin panel below stays Blade.
 Route::middleware(\App\Http\Middleware\HandleInertiaRequests::class)->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/about', [PageController::class, 'about'])->name('about');
+    Route::get('/services', [PageController::class, 'services'])->name('services');
+    Route::get('/services/{slug}', [PageController::class, 'service'])->name('services.show');
+    Route::get('/services/{slug}/{item}', [PageController::class, 'serviceItem'])->name('services.item');
+    Route::get('/projects', [PageController::class, 'projects'])->name('projects');
+    Route::get('/projects/{slug}', [PageController::class, 'project'])->name('projects.show');
+    Route::get('/team', [PageController::class, 'team'])->name('team');
+    Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+    Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 });
 Route::get('/home2', [HomeController::class, 'home2'])->name('home2');
 Route::get('/_/home/{part}', [HomeController::class, 'section'])->whereIn('part', ['services', 'work', 'features', 'reviews', 'faq'])->name('home.section');
@@ -23,18 +31,10 @@ Route::get('/lang/{locale}', function (string $locale) {
 Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots'])->name('robots');
 
-Route::get('/about', [PageController::class, 'about'])->name('about');
-Route::get('/services', [PageController::class, 'services'])->name('services');
-Route::get('/services/{slug}', [PageController::class, 'service'])->name('services.show');
-Route::get('/services/{slug}/{item}', [PageController::class, 'serviceItem'])->name('services.item');
-Route::get('/projects', [PageController::class, 'projects'])->name('projects');
-Route::get('/projects/{slug}', [PageController::class, 'project'])->name('projects.show');
-Route::get('/team', [PageController::class, 'team'])->name('team');
-Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 Route::get('/reviews', fn () => redirect(url('/') . '#reviews')); // someone opening the form's address
 Route::post('/reviews', [\App\Http\Controllers\TestimonialController::class, 'store'])->middleware('throttle:5,10')->name('reviews.store');
 Route::post('/ai-chat', [\App\Http\Controllers\AiChatController::class, 'send'])->middleware('throttle:40,1')->name('ai.chat');
+Route::post('/ai-chat/stream', [\App\Http\Controllers\AiChatController::class, 'stream'])->middleware('throttle:40,1')->name('ai.chat.stream');
 
 // ---------- Admin ----------
 Route::prefix('admin')->name('admin.')->group(function () {
@@ -52,6 +52,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings');
         Route::resource('requests', \App\Http\Controllers\Admin\ProjectRequestController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::patch('services/{service}/toggle', [\App\Http\Controllers\Admin\ServiceController::class, 'toggle'])->name('services.toggle');
+        Route::prefix('services/{service}/items/{item}/media')->name('services.media.')->controller(\App\Http\Controllers\Admin\ServiceMediaController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('store');
+            Route::patch('{media}', 'update')->name('update');
+            Route::delete('{media}', 'destroy')->name('destroy');
+        });
         Route::resource('services', \App\Http\Controllers\Admin\ServiceController::class)->except('show');
         Route::prefix('team')->name('team.')->controller(\App\Http\Controllers\Admin\TeamController::class)->group(function () {
             Route::get('/', 'index')->name('index');

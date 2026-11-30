@@ -25,11 +25,14 @@ export function initAiChat(root, url) {
         return h.replace(/\n/g, '<br>');
     };
     const time = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const fill = (row, text, tm, wa) => {
+        const cta = wa && /^https:\/\/wa\.me\//.test(wa) ? '<a class="aic-wa" href="' + esc(wa) + '" target="_blank" rel="noreferrer">' + esc(t('Send on WhatsApp to confirm')) + '</a>' : '';
+        row.innerHTML = '<div class="aic-msg">' + fmt(text) + cta + '<time>' + esc(tm || time()) + '</time></div>';
+    };
     const bubble = (role, text, tm, wa) => {
         const row = document.createElement('div');
         row.className = 'aic-row ' + (role === 'user' ? 'me' : 'bot');
-        const cta = wa && /^https:\/\/wa\.me\//.test(wa) ? '<a class="aic-wa" href="' + esc(wa) + '" target="_blank" rel="noreferrer">' + esc(t('Send on WhatsApp to confirm')) + '</a>' : '';
-        row.innerHTML = '<div class="aic-msg">' + fmt(text) + cta + '<time>' + esc(tm || time()) + '</time></div>';
+        fill(row, text, tm, wa);
         log.appendChild(row);
         log.scrollTop = log.scrollHeight;
         return row;
@@ -51,6 +54,35 @@ export function initAiChat(root, url) {
         return row;
     };
     const token = () => decodeURIComponent((document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/) || [])[1] || '');
+    const SORRY = () => t('Sorry, I could not answer right now. Please message us on WhatsApp or use the Contact page.');
+    /* The reply arrives as it is written (url + '/stream': one JSON object per line). The typing dots turn into the
+       answer at the first words; the hidden [[WHATSAPP: ...]] tag is never shown, the final line carries the clean text. */
+    const ask = async (text, history, onText) => {
+        const headers = { 'Content-Type': 'application/json', Accept: 'application/x-ndjson', 'X-XSRF-TOKEN': token() };
+        const body = JSON.stringify({ message: text, history });
+        const res = await fetch(url + '/stream', { method: 'POST', credentials: 'same-origin', headers, body });
+        if (!res.ok || !res.body) throw new Error(res.status);
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = '', shown = '', done = null;
+        const line = (l) => {
+            if (!l.trim()) return;
+            const o = JSON.parse(l);
+            if (o.done) { done = o; return; }
+            shown += o.d || '';
+            onText(shown.replace(/\s*(\[\[|LANGUAGE LOCK)[\s\S]*$/i, ''));   // the hidden WhatsApp tag is never shown
+        };
+        for (;;) {
+            const { value, done: end } = await reader.read();
+            if (value) buf += dec.decode(value, { stream: true });
+            let nl;
+            while ((nl = buf.indexOf('\n')) >= 0) { line(buf.slice(0, nl)); buf = buf.slice(nl + 1); }
+            if (end) break;
+        }
+        line(buf);
+        if (!done) throw new Error('cut off');
+        return { reply: done.reply, wa: done.whatsapp || '' };
+    };
     const send = (text) => {
         text = (text || '').trim();
         if (!text || busy) return;
@@ -60,26 +92,25 @@ export function initAiChat(root, url) {
         msgs.push({ role: 'user', content: text, t: time() });
         bubble('user', text, msgs[msgs.length - 1].t);
         input.value = '';
+        let row = null;
         const dots = typing();
-        const started = Date.now();
-        fetch(url, {
-            method: 'POST',
-            credentials: 'same-origin',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-XSRF-TOKEN': token() },
-            body: JSON.stringify({ message: text, history }),
-        }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
-            .then((j) => ({ reply: j.reply, wa: j.whatsapp || '' }))
-            .catch(() => ({ reply: t('Sorry, I could not answer right now. Please message us on WhatsApp or use the Contact page.'), wa: '' }))
-            .then((reply) => {
-                const wait = Math.max(0, 600 - (Date.now() - started));
-                timers.push(setTimeout(() => {
-                    dots.remove();
-                    msgs.push({ role: 'assistant', content: reply.reply, t: time(), wa: reply.wa });
-                    bubble('assistant', reply.reply, msgs[msgs.length - 1].t, reply.wa);
-                    save();
-                    busy = false;
-                    input.focus();
-                }, wait));
+        const live = (partial) => {
+            if (!partial) return;
+            if (!row) { dots.remove(); row = bubble('assistant', partial, time()); } else { fill(row, partial, time()); }
+            log.scrollTop = log.scrollHeight;
+        };
+        ask(text, history, live)
+            .catch(() => ({ reply: row ? null : SORRY(), wa: '' }))
+            .then((r) => {
+                if (r.reply === null) r = { reply: row.textContent, wa: '' };   // the stream broke after some words: keep them
+                dots.remove();
+                const tm = time();
+                if (row) fill(row, r.reply, tm, r.wa); else bubble('assistant', r.reply, tm, r.wa);
+                msgs.push({ role: 'assistant', content: r.reply, t: tm, wa: r.wa });
+                log.scrollTop = log.scrollHeight;
+                save();
+                busy = false;
+                input.focus();
             });
     };
     const open = () => {

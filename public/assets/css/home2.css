@@ -2,13 +2,13 @@
    One laptop (.dv) travels down the page; home2.js sets its position and these variables on it:
    --lid  lid angle (90deg = shut, 0 = open)        --base  keyboard fold (0 = laptop, 1 = folded away: a monitor)
    --tilt a slight 3D turn while it travels                                                                         */
-.h2{--ink:#0f2236;--dim:#4a5d6e;--teal:#0a7ba6;--teal2:#0d93c6;--gold:#f2a900;--line:rgba(15,34,54,.12);--paper:#f4f8fc;color:var(--ink);
-  --hm-ink:#0f2236;--hm-teal:#0a7ba6;--hm-gold:#f2a900} /* the shared .hm-btn reads the --hm-* colours */
+.h2{--ink:#0f2236;--dim:#4a5d6e;--teal:#0a7ba6;--teal2:#0d93c6;--gold:#0a7ba6;--line:rgba(15,34,54,.12);--paper:#f4f8fc;color:var(--ink);
+  --hm-ink:#0f2236;--hm-teal:#0a7ba6;--hm-gold:#0a7ba6} /* the shared .hm-btn reads the --hm-* colours */
 .h2 .hm-btn{border:0;cursor:pointer}
 
 /* ---------------- Hero ---------------- */
 .h2-hero{position:relative;display:grid;grid-template-columns:minmax(0,.56fr) minmax(0,1.44fr);align-items:center;gap:1.5rem;
-  min-height:calc(100vh - 3.6rem);min-height:calc(100svh - 3.6rem);padding:6.5rem clamp(1.2rem,4vw,4rem) clamp(2rem,6vh,4rem);overflow:hidden;isolation:isolate}
+  min-height:100vh;min-height:100svh;padding:6.5rem var(--gutter) clamp(2rem,6vh,4rem);overflow:hidden;isolation:isolate}
 /* The header sits over the hero here (as on the home page); its links stay dark over the light photo */
 .rg-hd.rg-hd--h2:not(.stuck):not(.menu-open) .rg-lk--blue:not(:hover):not(.on){color:#0f2236}
 .rg-hd.rg-hd--h2:not(.stuck):not(.menu-open) .rg-lk--blue::before{background:rgba(15,34,54,.2)}
@@ -30,7 +30,7 @@
 .h2-title{margin:0;font-size:clamp(2rem,2.95vw,3.7rem);line-height:.98;font-weight:900;letter-spacing:-.02em;text-transform:uppercase}
 .h2-title span{display:block;overflow:hidden;padding-bottom:.04em}
 .h2-title b{display:block;font-weight:inherit;transform:translateY(105%)}
-.h2-title em{font-style:normal;color:transparent;background:linear-gradient(100deg,var(--teal) 20%,var(--teal2) 40%,var(--gold) 50%,var(--teal) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:h2-shine 5s ease-in-out 2s infinite}
+.h2-title em{font-style:normal;color:transparent;background:linear-gradient(100deg,var(--teal) 20%,var(--teal2) 40%,var(--ink) 50%,var(--teal) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:h2-shine 5s ease-in-out 2s infinite}
 @keyframes h2-shine{0%,60%{background-position:100% 0}100%{background-position:-60% 0}}
 .h2-sub{max-width:31rem;margin:1.4rem 0 1.8rem;font-size:1.05rem;line-height:1.65;color:var(--dim)}
 .h2-cta{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.4rem}
@@ -58,7 +58,7 @@
 .h2-hero.away .cfv{opacity:0;transform:translate3d(0,-30px,0);transition-delay:0s}
 .cv{--d:0;--a:0;--s:0;--lean:-9deg;position:absolute;inset:0;display:block;container-type:inline-size;text-decoration:none;color:#fff;
   transform:translate3d(calc(var(--d) * 46% + var(--s) * 12%),0,calc(var(--a) * -60px)) rotateY(calc(var(--s) * -32deg + var(--lean))) scale(calc(1 - var(--a) * .2));
-  transition:transform .95s cubic-bezier(.22,.8,.24,1),opacity .75s ease}
+  transition:transform .55s cubic-bezier(.22,.8,.24,1),opacity .4s ease}
 .cv.gbox{position:absolute} /* (.gbox alone is position:relative) */
 .cv.jump{transition:none}
 .cv:hover{border-color:#e6f6ff}
@@ -93,10 +93,10 @@
 .gp-art{position:relative;height:62cqw;display:flex;align-items:flex-end;justify-content:center;gap:5cqw;color:#9fdcff}
 .a-win{display:flex;flex-direction:column;gap:4cqw;width:92%;height:58cqw;padding:9cqw 10cqw;border-radius:5cqw;background:rgba(4,22,48,.78);box-shadow:inset 0 0 0 1px rgba(140,210,255,.45)}
 .a-win i{display:block;height:4.5cqw;border-radius:3cqw;background:#5fc4ff}
-.a-win i:nth-child(2){width:70%;background:#f2a900;margin-left:10%}.a-win i:nth-child(3){width:55%;margin-left:10%}.a-win i:nth-child(4){width:80%;background:#9fe0b4;margin-left:20%}.a-win i:nth-child(5){width:40%}
+.a-win i:nth-child(2){width:70%;background:#0a7ba6;margin-left:10%}.a-win i:nth-child(3){width:55%;margin-left:10%}.a-win i:nth-child(4){width:80%;background:#9fe0b4;margin-left:20%}.a-win i:nth-child(5){width:40%}
 .a-scr{width:46%;height:46cqw;border-radius:5cqw;box-shadow:inset 0 0 0 1px rgba(170,225,255,.6)}
-.a-scr.a{background:linear-gradient(135deg,#7b5cff,#2fd0ff)}.a-scr.b{width:32%;height:34cqw;background:linear-gradient(135deg,#ff8ab6,#ffd36e)}
-.a-dots{display:flex;flex-direction:column;gap:4cqw;padding-bottom:2cqw}.a-dots i{width:9cqw;height:9cqw;border-radius:50%;background:#2fd0ff}.a-dots i:nth-child(2){background:#f2a900}.a-dots i:nth-child(3){background:#ff6fa5}
+.a-scr.a{background:linear-gradient(135deg,#7b5cff,#2fd0ff)}.a-scr.b{width:32%;height:34cqw;background:linear-gradient(135deg,#ff8ab6,#7cc7e8)}
+.a-dots{display:flex;flex-direction:column;gap:4cqw;padding-bottom:2cqw}.a-dots i{width:9cqw;height:9cqw;border-radius:50%;background:#2fd0ff}.a-dots i:nth-child(2){background:#0a7ba6}.a-dots i:nth-child(3){background:#ff6fa5}
 .a-bars{display:flex;align-items:flex-end;gap:4.5cqw;width:92%;height:58cqw;border-bottom:1px solid rgba(160,222,255,.7)}
 .a-bars i{flex:1;height:var(--h);border-radius:2.5cqw 2.5cqw 0 0;background:linear-gradient(180deg,#7fe1ff,rgba(47,180,255,.35))}
 .gp-art[data-art=shield] svg{width:58cqw;height:58cqw;filter:drop-shadow(0 0 6px rgba(100,200,255,.9))}
@@ -116,7 +116,7 @@
 .dv.dv--3d{transform:none!important;width:0;height:0}
 .dv--3d .dv-3d{display:none}
 .dv--3d>.dv-screen{position:absolute;left:0;top:0;width:572px;height:346px;aspect-ratio:auto;border-radius:2px;transform-origin:0 0;will-change:transform}
-.dv{--ink:#0f2236;--dim:#4a5d6e;--teal:#0a7ba6;--teal2:#0d93c6;--gold:#f2a900;--lid:90deg;--base:0;--tilt:0deg;position:fixed;left:0;top:0;z-index:51;width:600px;pointer-events:none;transform-origin:0 0;will-change:transform;visibility:hidden}
+.dv{--ink:#0f2236;--dim:#4a5d6e;--teal:#0a7ba6;--teal2:#0d93c6;--gold:#0a7ba6;--lid:90deg;--base:0;--tilt:0deg;position:fixed;left:0;top:0;z-index:51;width:600px;pointer-events:none;transform-origin:0 0;will-change:transform;visibility:hidden}
 .dv.ready{visibility:visible}
 .dv-3d{position:relative;perspective:1500px;transform:rotateY(var(--tilt));transform-style:preserve-3d}
 .dv-lid{position:relative;z-index:2;transform-origin:50% 100%;transform:rotateX(var(--lid));transform-style:preserve-3d}
@@ -184,6 +184,18 @@
 .dv-scr[data-scr=mini] strong{font-size:58px;font-weight:900;line-height:1;text-transform:uppercase}
 .mi-bar{width:60%;height:8px;border-radius:8px;background:rgba(255,255,255,.15);overflow:hidden}
 .mi-bar i{display:block;height:100%;transform-origin:0 0;transform:scaleX(var(--p,0));background:var(--gold)}
+/* Phones, Services section: the corner laptop names the service in view (number, name, and a dot per service) */
+.mi-svc{display:none;width:100%;flex-direction:column;align-items:center;gap:14px;padding:0 26px}
+.dv-scr[data-scr=mini].is-svc>.mi-svc{display:flex}
+.dv-scr[data-scr=mini].is-svc>strong,.dv-scr[data-scr=mini].is-svc>.mi-bar,.dv-scr[data-scr=mini].is-svc>.mi-k{display:none}
+.mi-stack{position:relative;width:100%;height:150px}
+.mi-item{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:0;transform:translateY(22px);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
+.mi-item.on{opacity:1;transform:none}
+.mi-item b{font-size:54px;font-weight:900;line-height:1;color:transparent;-webkit-text-stroke:2px var(--gold)}
+.dv-scr[data-scr=mini] .mi-item strong{font-size:40px;line-height:1.05;font-weight:900;text-transform:uppercase;text-wrap:balance}
+.mi-dots{display:flex;gap:9px}
+.mi-dots i{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.22);transition:background .3s,transform .3s,width .3s}
+.mi-dots i.on{width:34px;border-radius:8px;background:var(--gold)}
 
 /* Screen 4: landed */
 .dv-scr[data-scr=cta]{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:12px;padding:0 48px;background:radial-gradient(100% 90% at 90% 10%,#e6f3fa,#fff 60%);color:var(--ink)}
@@ -191,7 +203,7 @@
 .dv-scr[data-scr=cta] strong{font-size:40px;font-weight:900;line-height:1;text-transform:uppercase}
 .ct-line{display:block;width:70%;height:20px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 1.5px #d3e0ea}.ct-line.short{width:46%}
 .ct-btn{padding:10px 22px;border-radius:8px;background:var(--gold);font-size:15px;color:var(--ink);animation:h2-pulse 2s ease-in-out infinite}
-@keyframes h2-pulse{50%{box-shadow:0 0 0 10px rgba(242,169,0,.18)}}
+@keyframes h2-pulse{50%{box-shadow:0 0 0 10px rgba(10,123,166,.18)}}
 
 /* ---------------- Services section: the monitor takes the left column ---------------- */
 .svs-mslot{display:none}
@@ -203,7 +215,7 @@
 }
 
 /* ---------------- Landing spot above the footer ---------------- */
-.h2-dock{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:3rem;padding:clamp(4rem,12vh,7rem) clamp(1.2rem,4vw,4rem);background:linear-gradient(180deg,#fff,#eef6fb)}
+.h2-dock{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:3rem;padding:clamp(4rem,12vh,7rem) var(--gutter);background:linear-gradient(180deg,#fff,#eef6fb)}
 .h2-dock h2{margin:0;font-size:clamp(2rem,3.8vw,3.4rem);line-height:1;font-weight:900;text-transform:uppercase}
 .h2-dock h2 em{font-style:normal;color:var(--teal)}
 .h2-dock-copy>p:not(.h2-eb){margin:1.1rem 0 1.8rem;max-width:30rem;line-height:1.65;color:var(--dim)}
@@ -218,6 +230,20 @@
   .h2-bg{background-image:url(../img/hero2-office-sm.webp);background-position:62% 100%}
   .h2-bg::before{background:linear-gradient(180deg,rgba(255,255,255,.9) 0%,rgba(255,255,255,.75) 45%,rgba(255,255,255,.2) 75%)}
   .h2-stats{grid-template-columns:repeat(2,auto);gap:1rem 2rem}
+  /* Home hero: text, then the laptop, then the four numbers in one line at the bottom of the hero */
+  [data-h2-hero] .h2-copy{display:contents}
+  [data-h2-hero] .h2-eb,[data-h2-hero] .h2-title,[data-h2-hero] .h2-sub{order:1}
+  [data-h2-hero] .h2-stage{order:2}
+  [data-h2-hero] .h2-cta{order:3}
+  [data-h2-hero] .h2-stats{order:4;grid-template-columns:repeat(4,minmax(0,1fr));justify-content:stretch;gap:.4rem;margin-top:.4rem;padding-top:1rem;text-align:center}
+  [data-h2-hero] .h2-stats strong{font-size:clamp(1.05rem,5.2vw,1.5rem)}
+  [data-h2-hero] .h2-stats small{display:block;font-size:clamp(.58rem,2.6vw,.74rem);line-height:1.25}
+  /* phones and tablets: every hero's text sits in the centre (home and inner pages) */
+  .h2-hero .h2-eb,.h2-hero .h2-title,.h2-hero .h2-sub{text-align:center}
+  .h2-hero .h2-eb{display:flex;justify-content:center;justify-self:center;max-width:100%;text-align:center;flex-wrap:wrap}
+  .h2-hero .h2-sub{margin-left:auto;margin-right:auto}
+  .h2-hero .h2-cta,.h2-hero .h2-stats{justify-content:center}
+  .h2-hero .h2-stats div{text-align:center}
   .h2-dock{grid-template-columns:1fr}
 }
 .dv.is-static{position:absolute;z-index:3}
@@ -227,3 +253,38 @@
   .h2-title b{transform:none}
   .h2-hero .h2-eb,.h2-hero .h2-sub,.h2-hero .h2-cta,.h2-hero .h2-stats,.cfv{opacity:1;transform:none;transition:none}
 }
+
+/* ---------------- The laptop screen as a Windows desktop ----------------
+   Wallpaper slides (one per card, sliding in from the right, out to the left), desktop icons down the left (the
+   .win-* pieces come from blade.css), and the taskbar along the bottom of every screen of the laptop. */
+.dv-scr{bottom:36px}                                           /* every screen sits above the taskbar */
+.dv-scr[data-scr=site]{background:#071b44}
+.wp{position:absolute;inset:0;overflow:hidden;color:#fff;font-family:"Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(ellipse at 66% 60%,#6ec3ff 0%,#2a7fd4 18%,#0f4fa8 38%,#0a2f6e 62%,#071b44 100%);
+  opacity:0;transform:translate3d(48px,0,0) scale(1.03);transition:opacity .3s .04s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.wp.on{opacity:1;transform:none}
+.wp.out{opacity:0;transform:translate3d(-48px,0,0);transition:opacity .16s,transform .32s cubic-bezier(.4,0,.6,1)}
+.wp::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 80% 90% at 50% 50%,rgba(6,18,30,.72) 0%,rgba(6,18,30,.5) 62%,rgba(6,18,30,.34) 100%)}
+.wp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.wp-glyph{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:190px;height:190px;color:rgba(255,255,255,.13)}
+.wp-glyph svg{width:150px;height:150px}
+.wp.on .wp-glyph{animation:wp-pop .6s .1s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes wp-pop{from{transform:translate(-50%,-50%) scale(.6) rotate(-20deg);opacity:0}}
+.wp-in{position:absolute;z-index:2;left:84px;right:84px;top:12px;bottom:12px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;text-align:center}
+.wp-num{font-size:10px;letter-spacing:.22em;opacity:.8}
+.wp h3{margin:0;max-width:100%;font-size:26px;line-height:1.02;font-weight:900;text-transform:uppercase;text-shadow:0 2px 12px rgba(0,20,60,.5);
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.wp p{margin:0;max-width:92%;font-size:12px;line-height:1.45;color:rgba(235,246,255,.92);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wp ul{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:100%;margin:2px 0 0;padding:0;list-style:none}
+.wp li{padding:3px 9px;border-radius:30px;background:rgba(255,255,255,.17);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);font-size:10.5px;font-weight:600}
+.wp-go{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:6px 12px;background:#0a7ba6;color:#fff;font-size:11.5px;font-weight:800}
+.wp-dots{position:absolute;z-index:3;left:50%;bottom:8px;transform:translateX(-50%);display:flex;gap:5px}
+.wp-dots i{width:6px;height:6px;border-radius:6px;background:rgba(255,255,255,.5);transition:width .3s,background .3s}
+.wp-dots i.on{width:18px;background:#fff}
+/* desktop icons: inside the home screen, above the wallpaper */
+.dv-scr .win-icons{bottom:8px;z-index:3}
+/* the taskbar (blade.css draws it for a 480px screen; here it is the laptop screen's width) */
+.dv-screen .win-task{z-index:6;padding-right:0;transition:opacity .5s}
+.dv-screen .win-tray{right:12px}
+.dv:not(.lit) .win-task{opacity:0}
+@media (prefers-reduced-motion:reduce){.wp,.wp.out{transition:opacity .2s;transform:none}.wp.on .wp-glyph{animation:none}}

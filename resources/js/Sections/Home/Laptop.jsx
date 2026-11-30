@@ -5,7 +5,9 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from '../../Components/Icon';
-import { ICONS, kindOf, pad } from './serviceArt';
+import { kindOf, pad } from './serviceArt';
+import { WinTaskbar, WinWallpaper } from '../../Components/WinScreen';
+import { BriefForm } from '../../Components/BriefForm';
 
 export function useLaptopElement() {
     const [el] = useState(() => {
@@ -18,29 +20,15 @@ export function useLaptopElement() {
     return el;
 }
 
-function Inside({ heroServices, services }) {
+function Inside({ heroServices, services, brief }) {
     return (
         <div className="dv-3d">
             <div className="dv-lid">
                 <div className="dv-bezel">
                     <i className="dv-cam"></i>
                     <div className="dv-screen">
-                        {/* 1. Hero: the current service of the carousel */}
-                        <div className="dv-scr" data-scr="site" data-sl-track="0">
-                            {heroServices.map((s, i) => (
-                                <article className="ls" data-sl-card key={s.slug}>
-                                    <div className="ls-txt">
-                                        <span className="ls-num">{pad(i + 1)} / {pad(heroServices.length)}</span>
-                                        <h3>{s.title}</h3>
-                                        {s.short ? <p>{s.short}</p> : null}
-                                        <ul>{s.items.slice(0, 3).map((it) => <li key={it}>{it}</li>)}</ul>
-                                        <span className="ls-go">View service <Icon name="arrow-right" size="12" /></span>
-                                    </div>
-                                    <div className="ls-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: ICONS[kindOf(s.slug)] }} /></div>
-                                </article>
-                            ))}
-                            <div className="ls-dots">{heroServices.map((s) => <i data-sl-dot key={s.slug}></i>)}</div>
-                        </div>
+                        {/* 1. Hero: the desktop wallpaper goes through the services (the glass screens show the ones around it) */}
+                        <WinWallpaper cards={heroServices.map((s) => ({ title: s.title, text: s.short, chips: s.items, kind: kindOf(s.slug), cta: 'View service' }))} />
                         {/* 2. Services: one panel per category, switched in step with the pinned section */}
                         <div className="dv-scr" data-scr="svc">
                             <div className="sv-bar"><i></i><i></i><i></i><span>Our services</span><b data-sv-count>01 / {pad(services.length)}</b></div>
@@ -60,14 +48,25 @@ function Inside({ heroServices, services }) {
                             <span className="mi-k">You're viewing</span>
                             <strong data-mini-label>Our work</strong>
                             <span className="mi-bar"><i data-mini-progress></i></span>
+                            {/* While the Services section is being read (phones): the service in view, changing as you scroll */}
+                            <div className="mi-svc">
+                                <span className="mi-k">Our services</span>
+                                <div className="mi-stack">
+                                    {services.map((s, i) => (
+                                        <div className={'mi-item' + (i === 0 ? ' on' : '')} data-mi-item key={s.slug}>
+                                            <b>{pad(i + 1)}</b>
+                                            <strong>{s.title}</strong>
+                                        </div>
+                                    ))}
+                                </div>
+                                <span className="mi-dots">{services.map((s, i) => <i key={s.slug} className={i === 0 ? 'on' : ''} data-mi-dot></i>)}</span>
+                            </div>
                         </div>
-                        {/* 4. Landed: start a project */}
+                        {/* 4. Landed: the project brief, live (you can fill it in and submit it right on the laptop) */}
                         <div className="dv-scr" data-scr="cta">
-                            <img src="/assets/img/logo.png" alt="" width="300" height="100" />
-                            <strong>Let's build yours.</strong>
-                            <span className="ct-line"></span><span className="ct-line short"></span><span className="ct-line"></span>
-                            <b className="ct-btn">Start a project</b>
+                            <BriefForm inline serviceTitles={services.map((s) => s.title)} preselect={[]} timelines={brief.timelines} />
                         </div>
+                        <WinTaskbar />
                     </div>
                 </div>
             </div>
@@ -76,6 +75,6 @@ function Inside({ heroServices, services }) {
     );
 }
 
-export default function Laptop({ el, heroServices, services }) {
-    return createPortal(<Inside heroServices={heroServices} services={services} />, el);
+export default function Laptop({ el, heroServices, services, brief }) {
+    return createPortal(<Inside heroServices={heroServices} services={services} brief={brief} />, el);
 }

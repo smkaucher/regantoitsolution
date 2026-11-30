@@ -1,7 +1,7 @@
 # Reganto IT Solution – website
 
 A dynamic IT-solution company website built with **Laravel 12** (PHP 8.2+) and **MySQL**.
-The home page is built in **React** (Inertia.js, compiled with Vite); the other public pages and the admin panel are Blade views with CSS and vanilla JS. The React pages are being converted one at a time.
+The public site is built in **React** (Inertia.js, compiled with Vite, running on Preact for a smaller download); the admin panel stays Blade. Both use the same CSS in `public/assets/css`. The old Blade public views are still in `resources/views` for reference and can be removed once the React pages are live.
 
 - **Public site:** home, about, services (list + detail), projects (list + detail, filter), team, contact / request-a-service form.
 - **Admin panel** (`/admin`): site settings, project requests, services and sub-items, projects with gallery, testimonials, FAQs, stats and client logos.

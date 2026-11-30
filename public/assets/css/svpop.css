@@ -1,0 +1,64 @@
+/* Service pop-up (resources/js/Components/ServicePop.jsx).
+   Ink and teal from the site, amber only on the one button that matters ("Start a project").
+   A computer shows two panes: the service on the left (picture fading into ink, name, summary, booking buttons),
+   what we deliver on the right. A phone gets a sheet from the bottom with the booking buttons always in reach. */
+.svp{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1rem}
+.svp-back{position:absolute;inset:0;background:rgba(9,18,24,.66);animation:svp-fade .2s ease-out}
+.svp-box{position:relative;display:grid;width:min(62rem,100%);height:min(40rem,calc(100vh - 2rem));
+  grid-template-columns:minmax(0,23rem) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"side main" "act main";
+  background:#fff;border-radius:1.4rem;overflow:hidden;box-shadow:0 40px 90px -28px rgba(5,14,20,.75);
+  animation:svp-in .3s cubic-bezier(.2,.8,.2,1)}
+
+/* left: the service */
+.svp-side{grid-area:side;position:relative;display:flex;align-items:flex-end;min-height:0;background:#0f181d;color:#fff;overflow:hidden}
+.svp-side.is-plain{background:radial-gradient(circle at 18% 14%,#306883,#0f181d 72%)}
+.svp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.svp-side::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,24,29,.04) 0%,rgba(15,24,29,.5) 40%,#0f181d 90%)}
+.svp-glyph{position:absolute;top:1.8rem;left:1.6rem;display:grid;place-items:center;width:4.2rem;height:4.2rem;border-radius:1.2rem;background:rgba(75,143,176,.2);color:#a8d6ec}
+.svp-intro{position:relative;z-index:1;padding:1.6rem 1.6rem 1.1rem}
+.svp-cat{display:inline-block;padding:.22rem .72rem;border-radius:999px;background:rgba(255,255,255,.15);color:#d8ecf7;font-size:.74rem;font-weight:600}
+.svp-intro h2{margin:.7rem 0 .5rem;text-align:left;color:#fff;font-size:1.65rem;line-height:1.12;font-weight:750;letter-spacing:-.015em}
+.svp-lead{margin:0;color:rgba(255,255,255,.78);font-size:.88rem;line-height:1.55;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+
+/* left: book it */
+.svp-act{grid-area:act;display:flex;flex-direction:column;gap:.6rem;padding:0 1.6rem 1.6rem;background:#0f181d}
+.svp-go{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:.9rem 1.2rem;border-radius:.9rem;background:#0a7ba6;color:#fff;font-size:.95rem;font-weight:700;transition:background .2s,transform .2s}
+.svp-go:hover{background:#1d6584;transform:translateY(-1px)}
+.svp-alt{display:flex;gap:.5rem}
+.svp-alt a{flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem .4rem;border-radius:.8rem;background:rgba(255,255,255,.09);color:#e6f2f9;font-size:.78rem;font-weight:600;transition:background .15s}
+.svp-alt a:hover{background:rgba(255,255,255,.17)}
+.svp-alt a.wa{color:#7fe3a6}
+.svp-go:focus-visible,.svp-alt a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* right: what we deliver */
+.svp-main{grid-area:main;display:flex;flex-direction:column;min-height:0;padding:1.7rem 1.8rem 0}
+.svp-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:0 2.6rem .9rem 0;border-bottom:1px solid #e3ecf1}
+.svp-head h3{margin:0;text-align:left;font-size:1.05rem;font-weight:700;color:#0f181d}
+.svp-head span{padding:.22rem .7rem;border-radius:999px;background:#e8f3f9;color:#306883;font-size:.76rem;font-weight:700}
+.svp-list{list-style:none;margin:0;padding:.3rem 0 1.6rem;flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:1.6rem;align-content:start;scrollbar-width:thin;scrollbar-color:#c5d6e0 transparent}
+.svp-list li{display:flex;gap:.65rem;align-items:center;padding:.62rem 0;border-bottom:1px solid #eef3f6;font-size:.86rem;line-height:1.35;color:#0f181d}
+.svp-list i{flex:none;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:.55rem;background:#eaf4fa;color:#306883}
+.svp-none{margin:2.4rem 2.6rem 0 0;color:var(--muted);font-size:.92rem;line-height:1.6}
+
+.svp-x{position:absolute;top:.9rem;right:.9rem;z-index:3;display:grid;place-items:center;width:2.2rem;height:2.2rem;border:0;border-radius:50%;background:#eef3f6;color:#0f181d;font-size:1.35rem;line-height:1;cursor:pointer;transition:background .15s}
+.svp-x:hover{background:#dde7ee}
+.svp-x:focus-visible{outline:2px solid #306883;outline-offset:2px}
+
+@keyframes svp-fade{from{opacity:0}to{opacity:1}}
+@keyframes svp-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes svp-sheet{from{transform:translateY(100%)}to{transform:none}}
+
+@media (max-width:760px){
+  .svp{padding:0;place-items:end center}
+  .svp-box{display:block;width:100%;height:auto;max-height:92vh;overflow:auto;border-radius:1.3rem 1.3rem 0 0;animation:svp-sheet .32s cubic-bezier(.2,.8,.2,1)}
+  .svp-side{min-height:14rem}
+  .svp-intro{padding:1.2rem 1.2rem .9rem}
+  .svp-intro h2{font-size:1.4rem}
+  .svp-lead{-webkit-line-clamp:3}
+  .svp-main{display:block;padding:1.2rem 1.2rem 0}
+  .svp-head{padding-right:0}
+  .svp-list{display:block;overflow:visible;padding-bottom:1rem}
+  .svp-x{background:rgba(255,255,255,.92)}
+  .svp-act{position:sticky;bottom:0;padding:.8rem 1rem calc(.8rem + env(safe-area-inset-bottom));box-shadow:0 -12px 26px -12px rgba(5,14,20,.55)}
+}
+@media (prefers-reduced-motion:reduce){.svp-back,.svp-box{animation:none}.svp-go{transition:none}}

@@ -40,7 +40,7 @@
                 <div class="win-icons">
                     <span class="win-dico"><i class="win-app-ico pc"></i>This PC</span>
                     <span class="win-dico"><i class="win-app-ico files"></i>Projects</span>
-                    <span class="win-dico"><i class="win-logo"><img src="{{ asset('assets/img/logo.png') }}" alt="" width="300" height="100" decoding="async"></i>Reganto</span>
+                    <span class="win-dico"><i class="win-logo"><img src="{{ asset('assets/img/logo.svg') }}" alt="" width="1232" height="232" decoding="async"></i>Reganto</span>
                     <span class="win-dico"><i class="win-app-ico web"></i>Browser</span>
                     <span class="win-dico"><i class="win-app-ico bin"></i>Recycle Bin</span>
                 </div>
@@ -58,13 +58,12 @@
             </div>
 
             <div class="hero-quad hero-phone-screen" data-quad=".87511,.50799 .92152,.50665 .90625,.78709 .85796,.78109">
-                <img src="{{ asset('assets/img/logo.png') }}" alt="" width="300" height="100" decoding="async">
+                <img src="{{ asset('assets/img/logo.svg') }}" alt="" width="1232" height="232" decoding="async">
             </div>
         </div>
     </div>
 
     <div class="hero-copy">
-        <span class="eyebrow" data-a="up" style="--d:.05s">DIGITAL STUDIO · {{ date('Y') }}</span>
         <h1>
             <span class="hl"><span data-a="line" style="--d:.17s">One studio.</span></span>
             <span class="hl"><span data-a="line" style="--d:.29s">Every <em class="shine">digital</em></span></span>

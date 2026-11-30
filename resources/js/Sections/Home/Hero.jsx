@@ -11,7 +11,6 @@ export default function Hero({ site, year, heroServices }) {
             <div className="h2-bg" aria-hidden="true"><i className="h2-sweep"></i></div>
 
             <div className="h2-copy">
-                <p className="h2-eb"><i></i>{'DIGITAL STUDIO · ' + year}</p>
                 <h1 className="h2-title">
                     <span><b>One studio.</b></span>
                     <span><b>Every <em>digital</em></b></span>

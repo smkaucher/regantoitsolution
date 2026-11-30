@@ -10,7 +10,7 @@
     $seoTitle = $meta['title'] ?? ($siteName . ' – One studio. Every digital possibility.');
     $seoDesc = Str::limit(strip_tags($meta['description'] ?? ($page['props']['site']['tagline'] ?? '')), 160);
     $seoDescLong = Str::limit(strip_tags($meta['description'] ?? ($page['props']['site']['tagline'] ?? '')), 200);
-    $seoImage = $meta['image'] ?? asset('assets/img/logo.png');
+    $seoImage = $meta['image'] ?? asset('assets/img/og-image.png');
     $seoUrl = url()->current();
     $bn = app()->getLocale() === 'bn';
     $css = fn ($f) => asset('assets/css/' . $f) . '?v=' . filemtime(public_path('assets/css/' . $f));
@@ -35,11 +35,23 @@
     <meta data-inertia="twitter:description" name="twitter:description" content="{{ $seoDescLong }}">
     <meta data-inertia="twitter:image" name="twitter:image" content="{{ $seoImage }}">
     @if(!empty($meta['jsonLd']))<script data-inertia="json-ld" type="application/ld+json">{!! json_encode($meta['jsonLd'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>@endif
-    <link rel="icon" href="{{ asset('assets/img/logo.png') }}">
+    @include('partials.favicons')
     {{-- The same stylesheets as the Blade pages, unchanged, so the React pages look exactly the same --}}
-    <link rel="stylesheet" href="{{ $css('site.css') }}">
-    <link rel="stylesheet" href="{{ $css('blade.css') }}">
-    <link rel="stylesheet" href="{{ $css('home2.css') }}">
+    @if(file_exists(public_path('build/app.css')))
+        {{-- npm run build joins the stylesheets below into this one file (scripts/build-css.mjs): one request, fewer bytes --}}
+        <link rel="stylesheet" href="{{ asset('build/app.css') }}?v={{ filemtime(public_path('build/app.css')) }}">
+    @else
+        <link rel="stylesheet" href="{{ $css('site.css') }}">
+        <link rel="stylesheet" href="{{ $css('blade.css') }}">
+        <link rel="stylesheet" href="{{ $css('home2.css') }}">
+        <link rel="stylesheet" href="{{ $css('svpop.css') }}">
+        <link rel="stylesheet" href="{{ $css('pagehero.css') }}">
+        <link rel="stylesheet" href="{{ $css('svitem.css') }}">
+        <link rel="stylesheet" href="{{ $css('briefform.css') }}">
+        <link rel="stylesheet" href="{{ $css('buttons.css') }}">
+        <link rel="stylesheet" href="{{ $css('faq.css') }}">
+        <link rel="stylesheet" href="{{ $css('footer.css') }}">
+    @endif
     @php
         // Texts the scripts show (the same list as layouts/app.blade.php), plus, for a Bangla visitor, the whole
         // English -> Bangla word list: React pages are translated in the browser (resources/js/lib/translate.js),
@@ -56,6 +68,7 @@
     @endphp
     <script>window.T = {!! json_encode($jsText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}; window.t = function (k) { return (window.T && window.T[k]) || (window.BN_T ? window.BN_T(k) : k); };</script>
     @if($bn)<script>window.BN = {!! json_encode(\App\Http\Middleware\HandleInertiaRequests::dictionary(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!};</script>@endif
+    @viteReactRefresh
     @vite('resources/js/app.jsx')
 </head>
 <body>

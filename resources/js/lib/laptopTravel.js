@@ -11,6 +11,10 @@
 
    start({ dv, home, page }) -> cleanup.  dv: the #dv element; home: where #dv lives when it is drawn over the
    window; page: the page root (the hero, slots and sections are looked up inside it). */
+import { startHeroCarousel } from './heroCarousel';
+import { startWinClock } from './winClock';
+import { lowEnd } from './perf';
+
 export function startLaptop({ dv, home, page }) {
     const hero = page.querySelector('[data-h2-hero]');
     if (!dv || !hero) return () => {};
@@ -27,9 +31,12 @@ export function startLaptop({ dv, home, page }) {
     dv.querySelectorAll('[data-scr]').forEach((s) => { screens[s.getAttribute('data-scr')] = s; });
     const panels = dv.querySelectorAll('[data-dv-panel]'), svCount = $('[data-sv-count]', dv), svProg = $('[data-sv-progress]', dv);
     const miniLabel = $('[data-mini-label]', dv), miniProg = $('[data-mini-progress]', dv);
-    const LABELS = { work: 'Our work', features: 'Why us', reviews: 'Reviews', faq: 'FAQ' };
+    const miniItems = dv.querySelectorAll('[data-mi-item]'), miniDots = dv.querySelectorAll('[data-mi-dot]');
+    let miniSvc = 0;
+    const LABELS = { services: 'Our services', work: 'Our work', features: 'Why us', reviews: 'Reviews', faq: 'FAQ' };
     let current = '', active = -1, intro = 0, moving = false;
     let three = null;                                    // the 3D laptop once loaded; until then (or never) the CSS laptop
+    let had3d = false, returning = false;                // the 3D laptop was used before / is being brought back
     const M = {};                                        // page measurements, refreshed only when the page changes size
     let raf = 0, stopped = false;
     const timers = [], intervals = [], offs = [];
@@ -56,6 +63,7 @@ export function startLaptop({ dv, home, page }) {
         M.trackH = track ? track.offsetHeight : 0;
         M.dockTop = slots.dock ? top(slots.dock) : M.svsTop + M.trackH + 2 * M.vh;
         M.dockH = slots.dock ? slots.dock.offsetHeight : 0;
+        M.heroSlotTop = slots.hero ? top(slots.hero) : 0;
     }
 
     /* Services screen: the same panel as the pinned section's active one */
@@ -70,19 +78,76 @@ export function startLaptop({ dv, home, page }) {
         if (svProg && svs) svProg.style.setProperty('--p', parseFloat(svs.style.getPropertyValue('--pp')) || 0);
     }
 
+    /* The small screen on the way down: the section being read, and how far along the page the laptop has come. */
+    function updateMini(y, from, to) {
+        const mid = M.vh / 2;
+        let label = null, key = null;
+        parts().forEach((p) => { if (p.getBoundingClientRect().top <= mid) { key = p.getAttribute('data-h2-part'); label = LABELS[key]; } });
+        // Services (phones: a plain list): the screen names the service in view, changing as you scroll through them
+        const inServices = key === 'services' && sitePanels.length > 0;
+        if (screens.mini) screens.mini.classList.toggle('is-svc', inServices);
+        if (inServices) {
+            let best = 0, bd = Infinity;
+            sitePanels.forEach((pn, i) => { const r = pn.getBoundingClientRect(), d = Math.abs((r.top + r.bottom) / 2 - mid); if (d < bd) { bd = d; best = i; } });
+            if (best !== miniSvc) {
+                miniSvc = best;
+                miniItems.forEach((n, i) => n.classList.toggle('on', i === best));
+                miniDots.forEach((n, i) => n.classList.toggle('on', i === best));
+            }
+        }
+        if (label && window.t) label = window.t(label);
+        if (miniLabel && label && miniLabel.textContent !== label) miniLabel.textContent = label;
+        if (miniProg) miniProg.style.setProperty('--p', clamp((y - from) / Math.max(1, to - from)).toFixed(3));
+    }
+
+    /* Phones: the same journey with less on screen. It rests in the hero, then shrinks to a small laptop in the
+       bottom-left corner (the robot has the right one) that tells which section you are reading, and when the
+       dock comes up it lands there. No pinned Services monitor: on a phone the services are a plain list. */
+    function phoneTarget(A, y, vh) {
+        const D = slots.dock ? box(slots.dock) : A;
+        const mw = Math.min(150, window.innerWidth * 0.38);
+        const C = { x: 10, y: vh - 14 - mw * 0.64, w: mw };
+        const y0 = Math.max(0, M.heroSlotTop - vh * 0.25), y1 = y0 + vh * 0.7;
+        const y4 = Math.max(y1 + 1, M.dockTop - vh * 0.9);
+        const y5 = Math.max(y4 + 60, M.dockTop - (vh - M.dockH) / 2 - 30);
+        M.y5 = y5;
+        const t = { lid: lerp(92, 0, intro), base: 0, tilt: 0, anchor: null };
+        let e;
+        if (y <= y0) {                                              // resting in the hero
+            t.r = A; t.scr = 'site'; t.anchor = slots.hero;
+            hero.classList.remove('away');
+        } else if (y < y1) {                                        // leaving the hero: shrinks into the corner
+            e = ease(clamp((y - y0) / (y1 - y0)));
+            t.r = mix(A, C, e); t.tilt = Math.sin(e * Math.PI) * 12;
+            t.scr = e > 0.45 ? 'mini' : 'site';
+            hero.classList.toggle('away', e > 0.1);
+        } else if (y < y4) {                                        // riding along in the corner
+            t.r = C; t.scr = 'mini';
+        } else if (y < y5) {                                        // landing in the dock
+            e = ease(clamp((y - y4) / (y5 - y4)));
+            t.r = mix(C, D, e); t.tilt = Math.sin(e * Math.PI) * -10;
+            t.scr = e > 0.55 ? 'cta' : 'mini';
+        } else {                                                    // landed: resting in the dock
+            t.r = D; t.scr = 'cta'; t.anchor = slots.dock;
+        }
+        if (y >= y1) hero.classList.add('away');
+        if (t.scr === 'mini') updateMini(y, y1, y4);
+        return t;
+    }
+
     /* ---------- Where the laptop should be now, from the scroll position ---------- */
     function target() {
         const vh = M.vh, y = window.scrollY;
         const A = box(slots.hero);
         if (!moving) return { r: A, lid: lerp(92, 0, intro), base: 0, tilt: 0, scr: 'site', anchor: slots.hero };
+        if (!desktop.matches) return phoneTarget(A, y, vh);
 
         const B = slots.svc ? box(slots.svc) : A, D = slots.dock ? box(slots.dock) : A;
-        const mw = Math.min(200, window.innerWidth * 0.14);
-        const C = { x: 22, y: vh - 26 - mw * 0.82, w: mw };
-        const y1 = M.svsTop, y2 = y1 + Math.max(0, M.trackH - vh), y3 = y2 + vh * 0.55;
+        const y1 = M.svsTop, y2 = y1 + Math.max(0, M.trackH - vh);
         const y0 = Math.min(y1 - 80, Math.max(M.heroH * 0.3, y1 - vh * 0.55));
-        const y4 = Math.max(y3 + 1, M.dockTop - vh);
-        const y5 = Math.max(y4 + 60, M.dockTop - (vh - M.dockH) / 2 - 30);
+        // the dock sits right under Services: from the pinned monitor the laptop goes straight to it
+        const y5 = Math.max(y2 + 60, M.dockTop - (vh - M.dockH) / 2 - 30);
+        M.y5 = y5;
         const t = { lid: lerp(92, 0, intro), base: 0, tilt: 0, anchor: null };
         let e;
 
@@ -96,29 +161,14 @@ export function startLaptop({ dv, home, page }) {
             hero.classList.toggle('away', e > 0.1);
         } else if (y <= y2) {                                       // pinned: the monitor shows the services
             t.r = B; t.base = 1; t.scr = 'svc'; t.anchor = slots.svc;
-        } else if (y < y3) {                                        // leaving: back to a small laptop
-            e = ease(clamp((y - y2) / (y3 - y2)));
-            t.r = mix(B, C, e); t.base = 1 - clamp(e * 1.5 - 0.3); t.tilt = Math.sin(e * Math.PI) * 14;
-            t.scr = e > 0.45 ? 'mini' : 'svc';
-        } else if (y < y4) {                                        // riding along in the corner
-            t.r = C; t.scr = 'mini';
-        } else if (y < y5) {                                        // landing above the footer
-            e = ease(clamp((y - y4) / (y5 - y4)));
-            t.r = mix(C, D, e); t.tilt = Math.sin(e * Math.PI) * -12;
-            t.lid = Math.max(t.lid, Math.sin(e * Math.PI) * 28);
-            t.scr = e > 0.55 ? 'cta' : 'mini';
-        } else {                                                    // landed: resting above the footer
+        } else if (y < y5) {                                        // leaving Services: straight into the dock, folding back to a laptop
+            e = ease(clamp((y - y2) / (y5 - y2)));
+            t.r = mix(B, D, e); t.base = 1 - clamp(e * 1.4); t.tilt = Math.sin(e * Math.PI) * -10;
+            t.scr = e > 0.5 ? 'cta' : 'svc';
+        } else {                                                    // landed: resting in the dock
             t.r = D; t.scr = 'cta'; t.anchor = slots.dock;
         }
         if (y >= y1) hero.classList.add('away');
-        if (t.scr === 'mini') {
-            const mid = vh / 2;
-            let label = null;
-            parts().forEach((p) => { if (p.getBoundingClientRect().top <= mid) label = LABELS[p.getAttribute('data-h2-part')]; });
-            if (label && window.t) label = window.t(label);
-            if (miniLabel && label && miniLabel.textContent !== label) miniLabel.textContent = label;
-            if (miniProg) miniProg.style.setProperty('--p', clamp((y - y3) / (y4 - y3)).toFixed(3));
-        }
         return t;
     }
 
@@ -145,6 +195,7 @@ export function startLaptop({ dv, home, page }) {
         raf = 0;
         if (stopped) return;
         const t = target();
+        // Landed in the dock the 3D laptop stays (anchored in the slot, it keeps its hover turn) and scrolls away with it.
         if (moving || three) draw({ x: t.r.x, y: t.r.y, w: t.r.w, lid: t.lid, base: t.base, tilt: t.tilt }, t.anchor);
         if (intro > 0.75) show(t.scr);
         if (t.scr === 'svc') syncServices();
@@ -163,7 +214,7 @@ export function startLaptop({ dv, home, page }) {
     }
 
     function mode() {
-        moving = desktop.matches && !reduce && !!slots.svc;
+        moving = !reduce && (desktop.matches ? !!slots.svc : !!slots.dock);
         measure();
         if (moving || three) kick();
         else {
@@ -201,10 +252,38 @@ export function startLaptop({ dv, home, page }) {
         if (three || stopped) { if (stopped && api) api.dispose(); return; }
         if (opened) { api.dispose(); return; } // too late: the CSS laptop has already opened, keep it
         three = api;
+        had3d = true;
         dv.appendChild(screenEl);
         dv.classList.add('dv--3d');
         mode();
         openLid();
+    }
+    // Switch the 3D off for good measure: free the GPU, give the screen back to the plain laptop
+    function release3d() {
+        if (!three) return;
+        const api = three;
+        three = null;
+        api.dispose();                                   // also takes the 3D layer (and #dv inside it) out of the page
+        screenEl.style.transform = '';
+        screenEl.style.visibility = '';
+        screenHome.appendChild(screenEl);
+        dv.classList.remove('dv--3d');
+        kick();                                          // draw() puts the plain laptop into the dock's slot
+    }
+    function return3d() {
+        returning = true;
+        import('./laptop3d.js')
+            .then((m) => {
+                returning = false;
+                if (stopped || three) return;
+                const api = m.bootLaptop3D({ dv, screenEl, onLost: drop3d });
+                if (!api) return;
+                three = api;
+                dv.appendChild(screenEl);
+                dv.classList.add('dv--3d');
+                kick();
+            })
+            .catch(() => { returning = false; });
     }
     // The GPU gave up (old or busy device): back to the CSS laptop, nothing breaks.
     function drop3d() {
@@ -220,10 +299,7 @@ export function startLaptop({ dv, home, page }) {
 
     function can3d() {
         if (!moving) return false;
-        const c = navigator.connection || {};
-        if (c.saveData || /(^|-)2g$/.test(c.effectiveType || '')) return false;
-        if ((navigator.deviceMemory && navigator.deviceMemory < 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency < 4)) return false;
-        return true;
+        return !lowEnd();   // slow network or weak device: keep the light CSS laptop (lib/perf.js)
     }
     let idleId = 0;
     function load3d() {
@@ -241,63 +317,9 @@ export function startLaptop({ dv, home, page }) {
         if (document.readyState === 'complete') idle(); else on(window, 'load', idle, { once: true });
     }
 
-    /* ---------- Hero carousel: a coverflow of glass screens around the laptop ---------- */
-    (function carousel() {
-        const tracks = Array.prototype.map.call(dv.querySelectorAll('[data-sl-track]'), (tr) => ({
-            off: parseInt(tr.getAttribute('data-sl-track'), 10) || 0, cards: tr.querySelectorAll('[data-sl-card]'),
-        }));
-        const ring = page.querySelectorAll('[data-cv]');
-        const dots = dv.querySelectorAll('[data-sl-dot]'), stage = $('[data-h2-stage]');
-        const n = tracks.length ? tracks[0].cards.length : ring.length;
-        let idx = 0, paused = false, parkTimer = 0;
-        if (n < 2) return;
-        function place(first) {
-            ring.forEach((c, k) => {
-                let d = ((k - idx) % n + n) % n;
-                if (d > n / 2) d -= n;
-                const a = Math.abs(d), prev = c._d;
-                const wrap = !first && prev !== undefined && Math.abs(d - prev) > 1;
-                if (wrap) { c.classList.add('jump'); c.style.opacity = '0'; }
-                c.style.setProperty('--d', d);
-                c.style.setProperty('--a', a);
-                c.style.setProperty('--s', d === 0 ? 0 : d > 0 ? 1 : -1);
-                c.style.zIndex = 10 - a;
-                c.setAttribute('aria-hidden', a === 0 || a > 2 ? 'true' : 'false');
-                c.tabIndex = a === 1 ? 0 : -1;
-                const op = a === 0 ? 0 : a === 1 ? 1 : a === 2 ? 0.5 : 0;
-                if (wrap) { void c.offsetWidth; c.classList.remove('jump'); requestAnimationFrame(() => { c.style.opacity = op; }); }
-                else c.style.opacity = op;
-                c._d = d;
-            });
-        }
-        function go(i, first) {
-            idx = ((i % n) + n) % n;
-            place(first);
-            tracks.forEach((tr) => {
-                const want = ((idx + tr.off) % n + n) % n;
-                tr.cards.forEach((c, k) => {
-                    const was = c.classList.contains('on');
-                    c.classList.toggle('on', k === want);
-                    c.classList.toggle('out', !first && was && k !== want);
-                });
-            });
-            dots.forEach((d, k) => d.classList.toggle('on', k === idx));
-            clearTimeout(parkTimer);
-            parkTimer = setTimeout(() => {
-                tracks.forEach((tr) => tr.cards.forEach((c) => { if (!c.classList.contains('on')) c.classList.remove('out'); }));
-            }, 900);
-        }
-        go(0, true);
-        if (stage) {
-            on(stage, 'mouseenter', () => { paused = true; });
-            on(stage, 'mouseleave', () => { paused = false; });
-        }
-        intervals.push(setInterval(() => {
-            if (paused || document.hidden || hero.classList.contains('off') || hero.classList.contains('away')) return;
-            go(idx + 1);
-        }, reduce ? 6000 : 3800));
-        offs.push(() => clearTimeout(parkTimer));
-    })();
+    /* ---------- Hero carousel: a coverflow of glass screens around the laptop (lib/heroCarousel.js) ---------- */
+    offs.push(startHeroCarousel({ dv, page, hero, reduce }));
+    offs.push(startWinClock(dv));
 
     // Pause the hero's looping animations while it is off screen
     let io = null;

@@ -11,3 +11,15 @@ export default function useBehaviors(ref, inits, deps = []) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, deps);
 }
+
+/** The same for a whole page: runs on the layout's <main>, so a page needs no wrapper element of its own (the CSS
+ *  styles `main > section` directly, as on the Blade pages). */
+export function usePageBehaviors(inits, deps = []) {
+    useLayoutEffect(() => {
+        const root = document.querySelector('main');
+        if (!root) return undefined;
+        const cleanups = inits.map((init) => init(root));
+        return () => cleanups.forEach((c) => c && c());
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, deps);
+}

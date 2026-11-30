@@ -13,14 +13,7 @@
         <div class="ad-grid">
             <label>Title *<input type="text" name="title" value="{{ old('title', $project->title) }}">@error('title')<em>{{ $message }}</em>@enderror</label>
             <label>URL slug (auto if empty)<input type="text" name="slug" value="{{ old('slug', $project->slug) }}">@error('slug')<em>{{ $message }}</em>@enderror</label>
-            @php
-                $cat = old('category', $project->category);
-                $cats = array_values(array_unique(array_filter([...\App\Models\Project::CATEGORIES, $project->category])));
-            @endphp
-            <label>Category<select name="category">
-                    <option value="">No category (shows under All only)</option>
-                    @foreach($cats as $c)<option value="{{ $c }}" @selected($cat === $c)>{{ $c }}</option>@endforeach
-                </select>@error('category')<em>{{ $message }}</em>@enderror</label>
+            <label>Category<input type="text" name="category" maxlength="60" value="{{ old('category', $project->category) }}" placeholder="Type a category, e.g. Web Development (empty = shows under All only)">@error('category')<em>{{ $message }}</em>@enderror</label>
             <label>Client<input type="text" name="client" value="{{ old('client', $project->client) }}">@error('client')<em>{{ $message }}</em>@enderror</label>
             <label>Live URL<input type="url" name="url" value="{{ old('url', $project->url) }}" placeholder="https://">@error('url')<em>{{ $message }}</em>@enderror</label>
             <label>Display order<input type="number" name="sort_order" min="0" value="{{ old('sort_order', $project->sort_order) }}">@error('sort_order')<em>{{ $message }}</em>@enderror</label>

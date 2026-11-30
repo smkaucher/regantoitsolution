@@ -4,8 +4,8 @@
    other sites, new tabs, downloads, same-page #anchors, the language switch, the admin panel, files. */
 import { router } from '@inertiajs/react';
 
-// Pages that are still Blade (a full page load). Remove a path from here once its page is built in React.
-export const BLADE_PATHS = [/^\/about$/, /^\/services(\/.*)?$/, /^\/projects(\/.*)?$/, /^\/team$/, /^\/contact$/, /^\/home2$/];
+// Pages that are still Blade (a full page load): only the /home2 reference page.
+export const BLADE_PATHS = [/^\/home2$/];
 const NEVER = [/^\/admin(\/|$)/, /^\/lang\//, /^\/_\//, /^\/storage\//, /^\/assets\//, /^\/build\//, /\.(xml|txt|pdf|zip|png|jpe?g|webp|svg)$/i];
 
 export function initLinks() {

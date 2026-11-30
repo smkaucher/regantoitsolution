@@ -35,7 +35,6 @@
         <div class="h2-bg" aria-hidden="true"><i class="h2-sweep"></i></div>
 
         <div class="h2-copy">
-            <p class="h2-eb"><i></i>DIGITAL STUDIO · {{ date('Y') }}</p>
             <h1 class="h2-title">
                 <span><b>One studio.</b></span>
                 <span><b>Every <em>digital</em></b></span>
@@ -161,7 +160,7 @@
                     </div>
                     {{-- 4. Landed: start a project --}}
                     <div class="dv-scr" data-scr="cta">
-                        <img src="{{ asset('assets/img/logo.png') }}" alt="" width="300" height="100">
+                        <img src="{{ asset('assets/img/logo.svg') }}" alt="" width="1232" height="232">
                         <strong>Let's build yours.</strong>
                         <span class="ct-line"></span><span class="ct-line short"></span><span class="ct-line"></span>
                         <b class="ct-btn">Start a project</b>

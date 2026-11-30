@@ -6,7 +6,7 @@
 <header class="rg-hd {{ request()->is('/') ? 'rg-hd--over' : (request()->is('home2') ? 'rg-hd--over rg-hd--h2' : '') }}" id="rgHd">
     <div class="rg-in">
         <a class="rg-logo" href="{{ url('/') }}">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="Reganto IT Solution" width="300" height="100">
+            <img src="{{ asset('assets/img/logo.svg') }}" alt="Reganto IT Solution" width="1232" height="232">
         </a>
 
         <nav class="rg-nav" id="rgNav" aria-label="Main">

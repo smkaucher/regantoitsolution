@@ -78,8 +78,8 @@ class ProjectController extends Controller
         return $request->validate([
             'title' => 'required|string|max:150',
             'slug' => ['nullable', 'string', 'max:160', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', Rule::unique('projects', 'slug')->ignore($project)],
-            // A known category, or the one this project already has (kept so an old value never blocks a save)
-            'category' => ['nullable', Rule::in(array_filter([...Project::CATEGORIES, $project?->category]))],
+            // typed as text: any name, projects with the same category are grouped together
+            'category' => ['nullable', 'string', 'max:60'],
             'client' => 'nullable|string|max:150',
             'url' => 'nullable|url|max:255',
             'short_description' => 'nullable|string|max:500',
@@ -101,7 +101,7 @@ class ProjectController extends Controller
         $attrs = [
             'title' => $data['title'],
             'slug' => $this->uniqueSlug(($data['slug'] ?? '') ?: $data['title'], $project),
-            'category' => $data['category'] ?? null,
+            'category' => trim((string) ($data['category'] ?? '')) ?: null,
             'client' => $data['client'] ?? null,
             'url' => $data['url'] ?? null,
             'short_description' => $data['short_description'] ?? null,

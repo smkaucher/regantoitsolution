@@ -335,3 +335,46 @@ export function initWorkFilter(root) {
     });
     return () => b.run();
 }
+
+/* ---------- Services page: category tabs ([data-sv2], site.js initSections). The React page has every card in it
+   already, so a tab only shows its cards (no fetch). Opens on the category in the link (/services#marketing). ---------- */
+export function initServiceTabs(root) {
+    const b = bag();
+    const GROW = [2, 1, 1.4, 1.6, 1, 2, 1.5, 1.1];
+    root.querySelectorAll('[data-sv2]').forEach((sec) => {
+        const tabs = sec.querySelectorAll('.wk2-tabs button');
+        const grid = sec.querySelector('.sv2-grid');
+        const show = (tag) => {
+            let n = 0;
+            grid.querySelectorAll('.sv2-card').forEach((c) => {
+                const ok = c.dataset.tag === tag;
+                c.hidden = !ok;
+                if (!ok) return;
+                c.style.setProperty('--g', GROW[n % GROW.length]);
+                c.style.setProperty('--n', Math.min(n++, 10));
+                c.style.animation = 'none';
+                void c.offsetWidth;
+                c.style.animation = '';
+            });
+        };
+        const pick = (x) => {
+            tabs.forEach((y) => { y.classList.toggle('on', y === x); y.setAttribute('aria-selected', y === x ? 'true' : 'false'); });
+            show(x.dataset.tag);
+        };
+        tabs.forEach((x) => b.on(x, 'click', () => pick(x)));
+        const start = Array.prototype.find.call(tabs, (x) => '#' + x.dataset.tag === window.location.hash) || tabs[0];
+        if (start) pick(start);
+    });
+    return () => b.run();
+}
+
+/* ---------- Team page: each section fades in once it scrolls into view (pages/team.blade.php) ---------- */
+export function initTeamGroups(root) {
+    const groups = root.querySelectorAll('.tm-group');
+    if (!('IntersectionObserver' in window)) { groups.forEach((g) => g.classList.add('in')); return () => {}; }
+    const o = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('in'); o.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    groups.forEach((g) => o.observe(g));
+    return () => o.disconnect();
+}

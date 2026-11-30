@@ -158,13 +158,20 @@
 .wk .wk-card{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1);transition-delay:calc(.15s + var(--i) * .18s)}
 .wk:not(.in) .wk-card{opacity:0;transform:translateY(48px);transition:none}
 @media (max-width:900px){.wk-grid{grid-template-columns:1fr}}
-:root{--ink:#0f181d;--violet:#306883;--violet-2:#4b8fb0;--lav:#f1f8fc;--text:#182125;--muted:#6e777c;--line:#e8edf0;--r-lg:2rem;--r-md:1.1rem;--r-sm:.65rem;--gutter:clamp(1rem,3.6vw,7rem)}
+:root{--ink:#0f181d;--violet:#306883;--violet-2:#4b8fb0;--lav:#f1f8fc;--text:#182125;--muted:#6e777c;--line:#e8edf0;--r-lg:2rem;--r-md:1.1rem;--r-sm:.65rem;--gutter:max(5px,calc((100vw - 1480px) / 2))}  /* backgrounds run edge to edge; text and cards stay inside a 1480px column (5px at the sides on narrower screens) */
 *{box-sizing:border-box;margin:0}
 html{font-size:clamp(16px,.8333vw,40px);scroll-behavior:smooth}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--text);background:#fff;-webkit-font-smoothing:antialiased;overflow-x:hidden;overflow-x:clip}
+/* Nothing may make the page wider than the screen (no side scroll, no empty strip on the right, the fixed robot stays put).
+   `clip` (not `hidden`) on the root too, so the page can't be panned sideways on phones and the sticky header still works. */
+html{overflow-x:hidden;overflow-x:clip;max-width:100%}
+img,video,iframe{max-width:100%}
+/* iOS zooms the whole page into a field below 16px and leaves it shifted sideways */
+@media (max-width:900px){input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{font-size:max(16px,1em)}}
 a{color:inherit;text-decoration:none}ul{list-style:none;padding:0}
 :focus-visible{outline:3px solid var(--violet-2);outline-offset:3px}
-.page{width:100%;min-height:100vh;padding:1.2rem var(--gutter) 0}
+.page{width:100%;min-height:100vh;padding:0}  /* full screen: no frame at the top or the sides; sections keep their own inner gutter */
+.page section.block,.page section.hm-why{padding-left:var(--gutter);padding-right:var(--gutter)}  /* the page itself has no side padding now, so each section carries the gutter that keeps its text off the screen edge */
 main>section{margin-top:3.5rem}
 .btn{display:inline-flex;align-items:center;gap:.6rem;background:var(--violet);color:#fff;font-weight:600;font-size:.95rem;padding:.9rem 1.5rem;border-radius:999px;transition:background .2s,transform .2s}
 .btn:hover{background:var(--violet-2);transform:translateY(-1px)}
@@ -241,7 +248,7 @@ main>section{margin-top:3.5rem}
 .dash-search input:focus{outline:none}
 .dash-avatar{width:1.8rem;height:1.8rem;border-radius:50%;background:#d9a47c}
 @media (max-width:900px){
- .page{padding:1rem 1rem 0}.nav-pill{display:none}
+ .page{padding:0}.nav-pill{display:none}
  .hero{grid-template-columns:1fr;padding:2.5rem 1.5rem 0}.hero-photo{justify-self:center;max-width:20rem}.hero-rings{right:-5rem}
  .stats,.features{grid-template-columns:1fr;padding-inline:1.5rem}
  .stat-grid{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:.8rem}.stat{position:static;width:auto!important}
@@ -326,7 +333,7 @@ main>section{margin-top:3.5rem}
  transform:translateX(calc(var(--d) * var(--step))) rotateY(calc(var(--s) * -44deg)) scale(calc(1 - var(--a) * .1));
  transition:transform .65s cubic-bezier(.22,.8,.24,1),opacity .65s ease,box-shadow .65s ease,border-color .65s ease}
 .cf-card.on{cursor:default;border-color:#cee7f3;box-shadow:0 30px 60px -24px rgba(48,104,131,.5)}
-.cf-stars{color:#f5a623;font-size:.9rem;letter-spacing:.12em}
+.cf-stars{color:#0a7ba6;font-size:.9rem;letter-spacing:.12em}
 .cf-card blockquote{flex:1;font-size:.95rem;line-height:1.7;color:#404b50;overflow:hidden}
 .cf-card figcaption{display:flex;align-items:center;gap:.8rem}
 .cf-card figcaption b{display:block;font-size:.9rem}
@@ -365,7 +372,7 @@ main>section{margin-top:3.5rem}
 .feature-list li:hover>svg{transform:translateX(6px);color:var(--violet)}
 @media (max-width:900px){.feature-list li::before{inset:.35rem -.5rem}}
 /* Closing — CTA + footer in one light-purple panel */
-.closing{position:relative;overflow:hidden;isolation:isolate;margin:3.5rem 0 1.5rem;padding:4rem 4rem 1.6rem;border-radius:var(--r-lg);background:linear-gradient(135deg,#f5fafd 0%,#f1f8fc 55%,#f6fbfd 100%);border:1px solid #e5f0f6;color:var(--text)}
+.closing{position:relative;overflow:hidden;isolation:isolate;margin:3.5rem 0 1.5rem;padding:4rem max(4rem,var(--gutter)) 1.6rem;border-radius:var(--r-lg);background:linear-gradient(135deg,#f5fafd 0%,#f1f8fc 55%,#f6fbfd 100%);border:1px solid #e5f0f6;color:var(--text)}
 .closing::before,.closing::after{content:"";position:absolute;z-index:-1;border:1px solid rgba(48,104,131,.13);border-radius:5rem;pointer-events:none}
 .closing::before{width:34rem;height:24rem;right:-9rem;top:9rem;transform:rotate(-16deg)}
 .closing::after{width:28rem;height:20rem;right:-4rem;top:-6rem;transform:rotate(14deg);background:radial-gradient(circle at 30% 30%,rgba(75,143,176,.12),transparent 65%)}
@@ -436,3 +443,20 @@ main>section{margin-top:3.5rem}
  .chat-fab-txt{display:none}
  .chat-fab-ico{width:1.6rem}
 }
+
+/* ---------- AI robot (replaces the Live Chat button): bottom-right corner, drawn by resources/js/lib/robot3d.js ---------- */
+.rbt{position:fixed;right:.6rem;bottom:.4rem;z-index:50;display:flex;flex-direction:column;align-items:flex-end;pointer-events:none}
+.rbt-btn{display:block;width:230px;height:210px;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;outline-offset:-6px}
+.rbt-cv{display:block;width:100%;height:100%}
+.rbt-emoji{display:none}
+.rbt{position:fixed}
+.rbt-say{position:absolute;right:calc(50% + 1.4rem);top:.3rem;margin:0;padding:.4rem .85rem;border-radius:1rem 1rem 1rem .25rem;background:#fff;color:#0f2236;
+  box-shadow:0 10px 24px -10px rgba(15,34,54,.4),0 0 0 1px rgba(10,123,166,.15);display:flex;flex-direction:column;white-space:nowrap;
+  opacity:0;transform:translateY(6px) scale(.92);transform-origin:100% 100%;transition:opacity .3s,transform .35s cubic-bezier(.2,.9,.3,1.3);pointer-events:none}
+.rbt-say.on{opacity:1;transform:none}
+.rbt-say b{font-size:.86rem;font-weight:700}
+.rbt-say small{font-size:.68rem;color:#4a5d6e}
+.rbt--fb .rbt-btn{width:3.6rem;height:3.6rem;margin:0 .6rem .6rem 0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#2f9bc4,#0a7ba6);box-shadow:0 10px 26px -8px rgba(10,123,166,.7)}
+.rbt--fb .rbt-cv{display:none}
+.rbt--fb .rbt-emoji{display:block;font-size:1.7rem}
+@media (max-width:600px){.rbt{right:.2rem;bottom:.1rem}.rbt-btn{width:128px;height:118px}.rbt-say{right:calc(50% + .8rem);top:.1rem;padding:.3rem .65rem}}

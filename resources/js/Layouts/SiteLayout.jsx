@@ -5,24 +5,41 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { usePage } from '@inertiajs/react';
 import Icon from '../Components/Icon';
 import { initAiChat } from '../lib/aiChat';
+import ServicePop from '../Components/ServicePop';
 import { initServicePop } from '../lib/servicePop';
 import { initLinks } from '../lib/links';
 import { watchTranslations } from '../lib/translate';
+import { lowEnd } from '../lib/perf';
 
 const url = (p) => p; // same-site paths; kept as a function so links read like the Blade url() calls
 
-function Announce({ site }) {
-    return (
-        <div className="rg-tb">
-            <div className="rg-tb-in">{'● ' + (site.site_name || 'Reganto IT Solution').toUpperCase() + ' — DIGITAL EXPERIENCES BUILT FOR WHAT’S NEXT '}<a href={url('/contact')}>LET’S TALK ↗</a></div>
-        </div>
-    );
-}
+/* Round flags drawn as SVG (Windows shows flag emoji as two letters): England for English, Bangladesh for Bangla. */
+const FlagEn = () => (
+    <svg className="rg-flag" viewBox="10 0 40 40" width="26" height="26" aria-hidden="true" focusable="false">
+        <clipPath id="fl-en"><circle cx="30" cy="20" r="20" /></clipPath>
+        <g clipPath="url(#fl-en)">
+            <rect x="0" width="60" height="40" fill="#012169" />
+            <path d="M0 0 60 40M60 0 0 40" stroke="#fff" strokeWidth="7" />
+            <path d="M0 0 60 40M60 0 0 40" stroke="#c8102e" strokeWidth="2.6" />
+            <path d="M30 0v40M0 20h60" stroke="#fff" strokeWidth="11" />
+            <path d="M30 0v40M0 20h60" stroke="#c8102e" strokeWidth="6.5" />
+        </g>
+    </svg>
+);
+const FlagBd = () => (
+    <svg className="rg-flag" viewBox="10 0 40 40" width="26" height="26" aria-hidden="true" focusable="false">
+        <clipPath id="fl-bd"><circle cx="30" cy="20" r="20" /></clipPath>
+        <g clipPath="url(#fl-bd)">
+            <rect x="0" width="60" height="40" fill="#006a4e" />
+            <circle cx="27" cy="20" r="11" fill="#f42a41" />
+        </g>
+    </svg>
+);
 
 function Navbar({ site, navServices, locale, path }) {
     const hd = useRef(null), nav = useRef(null), menu = useRef(null);
     const bn = locale === 'bn';
-    const over = path === '/' ? 'rg-hd--over rg-hd--h2' : '';
+    const over = 'rg-hd--over rg-hd--h2'; // every page opens with the photo hero, so the bar floats over it
 
     useEffect(() => {
         const h = hd.current, n = nav.current, m = menu.current;
@@ -67,7 +84,7 @@ function Navbar({ site, navServices, locale, path }) {
         <header className={'rg-hd ' + over} id="rgHd" ref={hd}>
             <div className="rg-in">
                 <a className="rg-logo" href={url('/')}>
-                    <img src="/assets/img/logo.png" alt="Reganto IT Solution" width="300" height="100" />
+                    <img src="/assets/img/logo.svg" alt="Reganto IT Solution" width="1232" height="232" />
                 </a>
                 <nav className="rg-nav" id="rgNav" aria-label="Main" ref={nav}>
                     {navServices.map((s) => (
@@ -78,7 +95,11 @@ function Navbar({ site, navServices, locale, path }) {
                 </nav>
                 <div className="rg-act">
                     {/* a full page load: the language is chosen on the server */}
-                    <a className="rg-lang" href={'/lang/' + (bn ? 'en' : 'bn')} aria-label="Switch language" title={bn ? 'Switch to English' : 'বাংলায় দেখুন'} hrefLang={bn ? 'en' : 'bn'}>{bn ? 'EN' : 'বাংলা'}</a>
+                    {/* a switch: the round flag of the language you are reading sits at one end; a click slides it across, then the page reloads in the other language */}
+                    <a className={'rg-lang' + (bn ? ' is-bn' : '')} href={'/lang/' + (bn ? 'en' : 'bn')} role="switch" aria-checked={bn} aria-label="Switch language" title={bn ? 'Switch to English' : 'বাংলায় দেখুন'} hrefLang={bn ? 'en' : 'bn'}
+                        onClick={(e) => { const a = e.currentTarget; if (a.classList.contains('go') || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); a.classList.add('go'); a.classList.toggle('is-bn'); setTimeout(() => { window.location.href = a.getAttribute('href'); }, 260); }}>
+                        <span className="rg-knob">{bn ? <FlagBd /> : <FlagEn />}</span>
+                    </a>
                     <a className="rg-quote" href={url('/contact') + '#brief'}>Start a project <Icon name="arrow-circle" size="16" /></a>
                     <button type="button" className="rg-menu" id="rgMenu" ref={menu} aria-label="Menu" aria-expanded="false" aria-controls="rgNav"><span></span></button>
                 </div>
@@ -87,100 +108,131 @@ function Navbar({ site, navServices, locale, path }) {
     );
 }
 
+/* The footer. Its background is a looping video (/assets/video/footer.mp4, a copy of the Video & Motion Graphics demo).
+   The video is lazy: the <video> has no src until the footer is about to scroll into view, it pauses when the footer
+   leaves the screen, and it is never loaded for visitors who ask for reduced motion or Data Saver. Until it plays, the
+   dark gradient behind it is all that shows, so nothing jumps. */
 function Footer({ site, navServices, year }) {
+    const root = useRef(null), vid = useRef(null);
     const soc = [['Facebook', 'facebook', site.facebook], ['Instagram', 'instagram', site.instagram], ['YouTube', 'youtube', site.youtube],
         ['TikTok', 'tiktok', site.tiktok], ['LinkedIn', 'linkedin', site.linkedin]];
     const tel = (site.phone || '').replace(/[^\d+]/g, '');
+
+    useEffect(() => {
+        const el = root.current, v = vid.current;
+        if (!el || !v || !('IntersectionObserver' in window)) return;
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+        if (calm) return;
+        const shown = () => v.classList.add('on');
+        v.addEventListener('playing', shown);
+        const io = new IntersectionObserver(([e]) => {
+            if (e.isIntersecting) {
+                if (!v.getAttribute('src')) { v.src = '/assets/video/footer.mp4'; v.load(); }
+                const p = v.play(); if (p && p.catch) p.catch(() => {});
+            } else if (v.getAttribute('src')) {
+                v.pause();
+            }
+        }, { rootMargin: '400px 0px 0px 0px' });
+        io.observe(el);
+        return () => { io.disconnect(); v.removeEventListener('playing', shown); };
+    }, []);
+
     return (
-        <footer className="closing" id="contact">
-            <div className="closing-top">
-                <div className="closing-copy">
-                    <h2>Let’s Build Something Bold — Together</h2>
-                    <p>Book a FREE 15-minute strategy call with our expert team in the USA and globally to get personalized guidance in minutes.</p>
-                    <div className="closing-actions">
-                        <a className="btn" href={site.book_call_url || url('/contact')}>Book Your FREE Strategy Call <Icon name="arrow-right" /></a>
-                        <a className="btn ghost-l" href={url('/services')}>View Services <Icon name="layers" /></a>
+        <footer className="ft" id="contact" ref={root}>
+            <video className="ft-video" ref={vid} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
+            <div className="ft-shade" aria-hidden="true"></div>
+            <div className="ft-in">
+                <div className="ft-top">
+                    <div className="ft-ask">
+                        <h2>Let’s build something bold, together.</h2>
+                        <p>Book a free 15-minute strategy call with our expert team in the USA and globally, and get personalized guidance in minutes.</p>
+                        <div className="ft-actions">
+                            <a className="ft-btn" href={site.book_call_url || url('/contact')}>Book your free strategy call <Icon name="arrow-right" /></a>
+                            <a className="ft-btn ghost" href={url('/services')}>View services <Icon name="layers" /></a>
+                        </div>
+                        <ul className="ft-keys">
+                            <li><Icon name="shield" size="16" /> Privacy-first</li>
+                            <li><Icon name="sparkle" size="16" /> Modern UI</li>
+                            <li><Icon name="rocket" size="16" /> Fast delivery</li>
+                        </ul>
                     </div>
-                    <div className="closing-pills">
-                        <span><Icon name="shield" size="15" /> Privacy-first</span>
-                        <span><Icon name="sparkle" size="15" /> Modern UI</span>
-                        <span><Icon name="rocket" size="15" /> Fast Delivery</span>
+                    <aside className="ft-talk">
+                        <div className="ft-talk-head"><i><Icon name="star" size="20" /></i><div><b>Talk to an expert</b><small>We reply within 30 minutes</small></div></div>
+                        <a href={'mailto:' + (site.email || '')}><Icon name="mail" /><span><small>Email us</small>{site.email || ''}</span></a>
+                        <a href={'tel:' + tel}><Icon name="phone" /><span><small>Call now</small>{site.phone || ''}</span></a>
+                        <a href={site.whatsapp || '#'} target="_blank" rel="noreferrer"><Icon name="whatsapp" /><span><small>WhatsApp</small>Message us</span></a>
+                        <p className="ft-live">Available 24/7</p>
+                    </aside>
+                </div>
+                <div className="ft-cols">
+                    <div className="ft-brand">
+                        <img src="/assets/img/logo.svg" alt="Reganto IT Solution" width="1232" height="232" />
+                        <p className="ft-tag">One studio.<br />Every digital<br />possibility.</p>
+                        <div className="ft-soc">
+                            {soc.map(([n, ic, href]) => href && (
+                                <a key={ic} href={href} aria-label={n} title={n} target="_blank" rel="noreferrer"><Icon name={ic} /></a>
+                            ))}
+                        </div>
+                    </div>
+                    <nav aria-label="Quick links">
+                        <h4>Quick links</h4>
+                        <a href={url('/')}>Home</a>
+                        <a href={url('/projects')}>Projects</a>
+                        <a href={url('/about')}>About</a>
+                        <a href={url('/contact')}>Book a service</a>
+                    </nav>
+                    <nav aria-label="Services">
+                        <h4>Services</h4>
+                        {navServices.map((s) => <a key={s.slug} href={url('/services/' + s.slug)}>{s.title}</a>)}
+                    </nav>
+                    <div>
+                        <h4>Find us</h4>
+                        <a href={'mailto:' + (site.email || '')}>{site.email || ''}</a>
+                        <a href={'tel:' + tel}>{site.phone || ''}</a>
+                        <a href={site.map_url} target="_blank" rel="noreferrer">{site.address || site.address_fallback}</a>
                     </div>
                 </div>
-                <aside className="expert">
-                    <div className="expert-head"><i><Icon name="star" size="20" /></i><div><b>Talk to an Expert</b><small>Response within 30 minutes</small></div></div>
-                    <a href={'mailto:' + (site.email || '')}><Icon name="mail" /> Email Us</a>
-                    <a href={'tel:' + tel}><Icon name="phone" /> Call Now</a>
-                    <a href={site.whatsapp || '#'}><Icon name="whatsapp" /> WhatsApp</a>
-                    <p className="expert-live"><i></i> Available: 24/7</p>
-                </aside>
+                <div className="ft-bar"><small>{'© ' + year + ' ' + (site.footer_text || 'Reganto IT Solution. All Rights Reserved.')}</small><a href={url('/contact')}>Contact</a></div>
             </div>
-            <div className="closing-cols">
-                <div className="closing-brand">
-                    <img src="/assets/img/logo.png" alt="Reganto IT Solution" />
-                    <b>Design • Development • Growth</b>
-                    <p>We craft clean UI/UX and high-performing websites for startups and businesses across United States and beyond.</p>
-                    <div className="closing-soc">
-                        {soc.map(([n, ic, href]) => href && (
-                            <a key={ic} href={href} aria-label={n} title={n} target="_blank" rel="noreferrer"><Icon name={ic} /></a>
-                        ))}
-                    </div>
-                </div>
-                <div>
-                    <h4>Quick Links</h4>
-                    <a href={url('/')}>Home</a>
-                    <a href={url('/projects')}>Projects</a>
-                    <a href={url('/about')}>About</a>
-                </div>
-                <div>
-                    <h4>Services</h4>
-                    {navServices.map((s) => <a key={s.slug} href={url('/services/' + s.slug)}>{s.title}</a>)}
-                </div>
-                <div>
-                    <h4>Others</h4>
-                    <a href={url('/contact')}>Book a Service</a>
-                    <a href={'mailto:' + (site.email || '')}>{site.email || ''}</a>
-                    <a href={'tel:' + tel}>{site.phone || ''}</a>
-                    <a href={site.map_url} target="_blank" rel="noreferrer">{site.address || site.address_fallback}</a>
-                </div>
-            </div>
-            <div className="closing-bar"><small>{'© ' + year + ' ' + (site.footer_text || 'Reganto IT Solution. All Rights Reserved.')}</small><a href={url('/contact')}>Contact</a></div>
         </footer>
     );
 }
 
-function Chat({ site }) {
-    const [open, setOpen] = useState(false);
-    const [shown, setShown] = useState(false); // the panel stays in the page for its closing fade
+/* The AI robot in the bottom-right corner (lib/robot3d.js, Three.js). It waves "hi", walks, sits, dances and so on, and opens the Reganto AI chat when
+   clicked (any [data-ai-open] element opens it). Messenger and WhatsApp are not offered here any more: the robot is
+   the only chat entry. Without WebGL (or if the 3D fails) a plain round robot button is shown instead. */
+function Chat() {
+    const canvas = useRef(null);
+    const [say, setSay] = useState(null);    // the speech bubble: { title, sub } or null
+    const [fallback, setFallback] = useState(false);
     useEffect(() => {
-        if (open) { setShown(true); return undefined; }
-        const id = setTimeout(() => setShown(false), 220);
-        return () => clearTimeout(id);
-    }, [open]);
-    const [lit, setLit] = useState(false);
-    useEffect(() => {
-        if (!open) { setLit(false); return undefined; }
-        const id = requestAnimationFrame(() => setLit(true));
-        return () => cancelAnimationFrame(id);
-    }, [open]);
-    useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
-        window.addEventListener('keydown', onKey);
-        return () => window.removeEventListener('keydown', onKey);
+        let api = null, stopped = false, hide = 0, idleId = 0;
+                const onSay = (title, sub, ms) => { setSay({ title, sub }); clearTimeout(hide); hide = setTimeout(() => setSay(null), ms || 3000); };
+        const go = () => {
+            if (lowEnd()) { setFallback(true); return; }   // slow network or weak device: the plain round robot button, no Three.js download
+            import('../lib/robot3d')
+                .then((m) => {
+                    if (stopped) return;
+                    api = m.bootRobot({ canvas: canvas.current, onSay, onLost: () => setFallback(true) });
+                    if (!api) { setFallback(true); return; }
+                    setTimeout(() => { if (!stopped) api.wave(); }, 900);   // says hi once it has appeared
+                })
+                .catch(() => setFallback(true));
+        };
+        const start = () => { idleId = (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(go, { timeout: 1500 }); };
+        if (document.readyState === 'complete') start(); else window.addEventListener('load', start, { once: true });
+        return () => { stopped = true; clearTimeout(hide); window.removeEventListener('load', start); if (idleId && window.cancelIdleCallback) window.cancelIdleCallback(idleId); if (api) api.dispose(); };
     }, []);
     return (
-        <div className="chat" id="chat">
-            <div className={'chat-panel' + (lit ? ' show' : '')} id="chatPanel" role="dialog" aria-label="Chat with our team" hidden={!shown}>
-                <b>Fast Reply</b>
-                <p>Choose an option to chat with us.</p>
-                <a href="#" data-ai-open onClick={() => setOpen(false)}><b>Reganto AI</b> Instant answers, 24/7<small>Ask about services, projects and booking</small></a>
-                <a href={site.facebook || '#'} target="_blank" rel="noreferrer"><b>Messenger</b> {site.site_name || ''}<small>Typically replies in ~30 minutes</small></a>
-                <a href={site.whatsapp || '#'} target="_blank" rel="noreferrer"><b>WhatsApp</b> {site.phone || ''}</a>
+        <div className={'rbt' + (fallback ? ' rbt--fb' : '')} id="chat">
+            <div className={'rbt-say' + (say ? ' on' : '')} aria-hidden={say ? 'false' : 'true'}>
+                <b>{say ? (window.t ? window.t(say.title) : say.title) : ''}</b>
+                {say && say.sub ? <small>{window.t ? window.t(say.sub) : say.sub}</small> : null}
             </div>
-            <button className={'chat-fab' + (open ? ' open' : '')} id="chatFab" type="button" aria-label={open ? 'Close live chat' : 'Open live chat'} aria-expanded={open ? 'true' : 'false'} onClick={() => setOpen(!open)}>
-                <span className="chat-fab-ico"><span id="chatIco">{open ? '✕' : '💬'}</span></span>
-                <span className="chat-fab-txt"><b>Live Chat</b><small>AI · WhatsApp · Messenger</small></span>
-            </button>
+            <a className="rbt-btn" href="#" data-ai-open aria-label="Chat with Reganto AI" title="Chat with Reganto AI">
+                <canvas ref={canvas} className="rbt-cv" aria-hidden="true"></canvas>
+                <span className="rbt-emoji" aria-hidden="true">🤖</span>
+            </a>
         </div>
     );
 }
@@ -223,6 +275,12 @@ export default function SiteLayout({ children }) {
 
     // Bangla visitors: translate the page as React renders it (before the browser paints)
     useLayoutEffect(() => watchTranslations(document.body), []);
+    // Repeat visits load from the phone's own storage (public/sw.js). Production build only, so `npm run dev` is never cached.
+    useEffect(() => {
+        if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+        const reg = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
+        if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg, { once: true });
+    }, []);
     useEffect(() => {
         const offLinks = initLinks();
         const offPop = initServicePop();
@@ -231,14 +289,14 @@ export default function SiteLayout({ children }) {
 
     return (
         <>
-            <Announce site={site} />
             <div className="page" id="top" ref={frame}>
                 <Navbar site={site} navServices={navServices} locale={locale} path={path} />
                 <main>{children}</main>
                 <Footer site={site} navServices={navServices} year={year} />
             </div>
-            <Chat site={site} />
+            <Chat />
             <AiChat chatUrl={aiChatUrl} />
+            <ServicePop />
         </>
     );
 }

@@ -12,7 +12,10 @@ $cf = env('CLOUDFLARE_ACCOUNT_ID');
 return [
     'base_url' => env('AI_BASE_URL', $cf ? "https://api.cloudflare.com/client/v4/accounts/{$cf}/ai/v1" : 'https://api.groq.com/openai/v1'),
     'api_key' => env('AI_API_KEY'),
-    'model' => env('AI_MODEL', $cf ? '@cf/meta/llama-3.3-70b-instruct-fp8-fast' : 'llama-3.1-8b-instant'),
+    // Main model: Gemma 4 (best Bangla / Banglish / English, natural, stays on topic). Backup: Llama 3.3 70B, used only if the main one fails.
+    'model' => env('AI_MODEL', $cf ? '@cf/google/gemma-4-26b-a4b-it' : 'llama-3.1-8b-instant'),
+    'fallback_model' => env('AI_FALLBACK_MODEL', $cf ? '@cf/meta/llama-3.3-70b-instruct-fp8-fast' : ''),
     'max_tokens' => (int) env('AI_MAX_TOKENS', 350),
+    'first_words_within' => (float) env('AI_FIRST_WORDS_WITHIN', 5),   // seconds; a main model slower than this to start is replaced by the backup
     'timeout' => (int) env('AI_TIMEOUT', 25),
 ];

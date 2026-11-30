@@ -31,7 +31,7 @@ export function bootLaptop3D({ dv: dvEl, screenEl, onLost }) {
     return null; // no WebGL: the CSS laptop stays
   }
   if (!screenEl) { renderer.dispose(); return null; }
-  let pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, window.innerWidth < 1001 ? 1.25 : 1.5); // phones: lighter
   renderer.setPixelRatio(pixelRatio);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -167,7 +167,9 @@ export function bootLaptop3D({ dv: dvEl, screenEl, onLost }) {
     if (anchor) {
       // inside the slot, with room around it for the keyboard, the shadow and the hover turn
       const w = anchor.clientWidth, h = w * 380 / 600;
-      const mx = Math.round(w * .5), mt = Math.round(w * .35), mb = Math.round(w * .62);
+      // the room at the sides never reaches past the screen (it would widen the page on a phone)
+      const ar = anchor.getBoundingClientRect(), vw = document.documentElement.clientWidth;
+      const mx = Math.max(0, Math.min(Math.round(w * .5), Math.floor(ar.left), Math.floor(vw - ar.right))), mt = Math.round(w * .35), mb = Math.round(w * .62);
       host.className = 'h2-host is-anchored';
       host.style.left = -mx + 'px';
       host.style.top = -mt + 'px';
@@ -254,8 +256,11 @@ export function bootLaptop3D({ dv: dvEl, screenEl, onLost }) {
   }
 
   /* ---------- Hover: the laptop turns towards the mouse while it is over it, and settles back after ---------- */
+  // while someone is typing in a field on the screen it must hold still (no turning towards the mouse)
+  const typing = () => screenEl.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
   const onPointer = (e) => {
       if (!bbox || e.pointerType === 'touch') return;
+      if (typing() || (e.target && e.target.closest && e.target.closest('[data-scr=cta].on'))) { hover.tx = 0; hover.ty = 0; return; } // over the live form: hold still
       const hr = host.getBoundingClientRect(), px = e.clientX - hr.left, py = e.clientY - hr.top; // into the host
       const padX = (bbox.r - bbox.l) * 0.35, padY = (bbox.b - bbox.t) * 0.6;
       const inside = px > bbox.l - padX && px < bbox.r + padX && py > bbox.t - padY && py < bbox.b + padY;

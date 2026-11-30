@@ -15,7 +15,7 @@ export default function Seo() {
     const siteName = props.site?.site_name || 'Reganto IT Solution';
     const title = tr(meta.title || siteName + ' – One studio. Every digital possibility.');
     const desc = tr(meta.description || props.site?.tagline || '');
-    const image = meta.image || window.location.origin + '/assets/img/logo.png';
+    const image = meta.image || window.location.origin + '/assets/img/og-image.png';
     const href = window.location.origin + window.location.pathname;
     return (
         <Head>

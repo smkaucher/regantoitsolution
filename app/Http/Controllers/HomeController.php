@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Client;
 use App\Models\Faq;
 use App\Models\Project;
+use App\Models\ProjectRequest;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Models\Testimonial;
@@ -48,6 +49,7 @@ class HomeController extends Controller
             ],
             'clients' => Client::active()->get()->map(fn ($c) => ['name' => $c->name, 'logo' => Media::url($c->logo)])->values(),
             'services' => $serviceData,
+            'brief' => ['timelines' => ProjectRequest::TIMELINES], // for the brief form on the laptop screen
             'projects' => Inertia::defer(fn () => $this->projects(), 'below'),
             'workOrder' => Inertia::defer(fn () => $this->workOrder(), 'below'),
             'testimonials' => Inertia::defer(fn () => Testimonial::active()->get()->map(fn ($t) => [

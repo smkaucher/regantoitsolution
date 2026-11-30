@@ -27,7 +27,7 @@ class ContactController extends Controller
                 'ip' => $request->ip(),
             ]);
 
-            return redirect()->to(route('contact') . '#brief')->with('brief_sent', true);
+            return $request->expectsJson() ? response()->json(['ok' => true]) : redirect()->to(route('contact') . '#brief')->with('brief_sent', true);
         }
 
         $data = $request->validate([
@@ -41,12 +41,15 @@ class ContactController extends Controller
             'timeline' => ['nullable', Rule::in(ProjectRequest::TIMELINES)],
             'message' => ['nullable', 'string', 'max:3000'],
         ], [
+            'name.required' => 'Please enter your name.',
             'phone.required' => 'Please enter your phone number.',
+            'email.email' => 'Please enter a valid email address.',
             'phone.regex' => 'Enter an 11-digit Bangladeshi mobile number, like 01712345678.',
         ]);
 
         ProjectRequest::create($data + ['status' => 'new', 'ip' => $request->ip()]);
 
-        return redirect()->to(route('contact') . '#brief')->with('brief_sent', true);
+        // the home page laptop sends the brief with fetch and stays on the page
+        return $request->expectsJson() ? response()->json(['ok' => true]) : redirect()->to(route('contact') . '#brief')->with('brief_sent', true);
     }
 }

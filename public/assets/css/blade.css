@@ -73,7 +73,7 @@
 }
 
 /* ---------- Inner pages ---------- */
-.pg-head{background:#0b1c2a;color:#fff;text-align:center;padding:4.5rem var(--gutter) 3.5rem;border-radius:0 0 var(--r-lg) var(--r-lg)}
+.pg-head{background:#0b1c2a;color:#fff;text-align:center;padding:4.5rem max(var(--gutter),1rem) 3.5rem;border-radius:0 0 var(--r-lg) var(--r-lg)}
 .pg-head h1{font-size:clamp(1.9rem,4vw,3rem);letter-spacing:-.02em;margin:.4rem 0}
 .pg-head p{color:rgba(255,255,255,.78);max-width:40rem;margin:.6rem auto 0;line-height:1.6}
 .pg-crumb{color:#9fcbe6;font-size:.78rem}.pg-crumb a{color:#fff}
@@ -129,7 +129,7 @@
 .hero-copy p{max-width:100%}
 
 /* Inner-page hero: same look + animation as the home hero, centred */
-.hero.pg-hero{display:block;text-align:center;min-height:0;padding:4.5rem var(--gutter) 3.5rem}
+.hero.pg-hero{display:block;text-align:center;min-height:0;padding:4.5rem max(var(--gutter),1rem) 3.5rem}
 .hero.pg-hero .hero-copy{padding-bottom:0}
 .hero.pg-hero .hero-rings{right:50%;transform:translate(50%,-50%);width:24rem;height:24rem}
 .hero.pg-hero h1{font-size:clamp(1.9rem,4vw,3rem);margin:.5rem 0}
@@ -610,7 +610,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .win-search::before{content:"";position:absolute;left:8px;top:7px;width:7px;height:7px;border:1.5px solid #dbe6f5;border-radius:50%}
 .win-search::after{content:"";position:absolute;left:16px;top:15px;width:4px;height:1.5px;background:#dbe6f5;transform:rotate(45deg)}
 .win-app-ico::before{content:"";position:absolute;inset:5px;border-radius:3px}
-.win-app-ico.files::before{background:linear-gradient(180deg,#ffd666,#f3a712);border-radius:2px 2px 3px 3px}
+.win-app-ico.files::before{background:linear-gradient(180deg,#8fd0ec,#2f8fb5);border-radius:2px 2px 3px 3px}
 .win-app-ico.web::before{border-radius:50%;background:conic-gradient(from 200deg,#35c1f1,#1f8ad9,#2bd17e,#35c1f1)}
 .win-app-ico.store::before{background:linear-gradient(135deg,#4cc2ff,#2a6ff0)}
 .win-app-ico.mail::before{background:#1f8ad9}
@@ -666,29 +666,29 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 /* ---------- Header (same style as the Reganto Group site): dark announce strip + floating navy bar ---------- */
 .rg-tb{background:#07152a;color:#aebbd0}
 .rg-tb-in{max-width:78rem;margin:0 auto;padding:.6rem 1.5rem;text-align:center;font-size:.66rem;letter-spacing:.12em}
-.rg-tb-in a{margin-left:.8rem;color:#f2a900;text-decoration:none;border-bottom:1px solid currentColor}
-.rg-tb-in a:hover{color:#ffbb1a}
+.rg-tb-in a{margin-left:.8rem;color:#fff;text-decoration:none;border-bottom:1px solid currentColor}
+.rg-tb-in a:hover{color:#fff;opacity:.8}
 
 .rg-hd{position:sticky;top:0;z-index:60;padding:.75rem 0}
 /* The bar is as wide as its content, never narrower than 80rem: a new service in the menu widens it on both sides
    (logo stays left, language and Start a project stay right, links stay centred). Past the screen width site.js
    adds .rg-tight and the links move into the menu button, so they never run over the logo or the buttons. */
 .rg-hd .rg-in{position:relative;box-sizing:border-box;width:max-content;min-width:min(80rem,100%);max-width:100%;margin:0 auto;display:flex;align-items:center;gap:.8rem;min-height:4rem;padding:.6rem .7rem .6rem calc(.35rem + 2px);border-radius:18px;background:linear-gradient(135deg,rgba(2,98,138,.97) 0%,rgba(0,84,118,.97) 55%,rgba(0,76,108,.97) 100%);border:1px solid rgba(255,255,255,.14);box-shadow:0 14px 40px rgba(0,52,76,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:background .3s,border-color .3s,box-shadow .3s}
-.rg-hd .rg-logo{flex:0 0 auto;display:block}
-.rg-hd .rg-logo img{display:block;height:2.9rem;width:auto;filter:brightness(0) invert(1);transition:filter .3s}
+.rg-hd .rg-logo{flex:0 0 auto;display:block;margin-left:1.4rem}
+.rg-hd .rg-logo img{display:block;height:2.2rem;width:auto;filter:brightness(0) invert(1);transition:filter .3s}
 .rg-hd .rg-nav{flex:1;min-width:0;display:flex;align-items:center;justify-content:center}
 .rg-hd .rg-nav>*{position:relative}
 .rg-hd .rg-nav>*+*::before{content:"";position:absolute;left:0;top:50%;width:1px;height:14px;margin-top:-7px;background:rgba(255,255,255,.18);transition:background .3s}
 .rg-hd .rg-lk{display:inline-flex;align-items:center;padding:.6rem .85rem;color:#e8eef8;font-size:.86rem;font-weight:500;line-height:1.3;text-decoration:none;white-space:nowrap;transition:color .2s}
-.rg-hd .rg-lk:hover,.rg-hd .rg-lk.on{color:#f2a900}
-.rg-hd .rg-lk:focus-visible,.rg-hd .rg-lang:focus-visible,.rg-hd .rg-quote:focus-visible,.rg-hd .rg-menu:focus-visible{outline:2px solid #f2a900;outline-offset:2px;border-radius:6px}
+.rg-hd .rg-lk:hover,.rg-hd .rg-lk.on{color:#0a7ba6}
+.rg-hd .rg-lk:focus-visible,.rg-hd .rg-lang:focus-visible,.rg-hd .rg-quote:focus-visible,.rg-hd .rg-menu:focus-visible{outline:2px solid #0a7ba6;outline-offset:2px;border-radius:6px}
 
 /* Right side: language button, Contact Us */
 .rg-hd .rg-act{flex:0 0 auto;display:flex;align-items:center;gap:.6rem}
 .rg-hd .rg-lang{display:inline-flex;align-items:center;padding:.42rem .85rem;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#e8eef8;font-size:.78rem;font-weight:700;line-height:1.2;text-decoration:none;transition:color .2s,background .2s,border-color .2s}
-.rg-hd .rg-lang:hover{background:#f2a900;border-color:#f2a900;color:#07152a}
-.rg-hd .rg-quote{display:inline-flex;align-items:center;gap:.45rem;padding:.72rem 1.2rem;border-radius:10px;background:#f2a900;color:#07152a;font-size:.86rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s}
-.rg-hd .rg-quote:hover{background:#ffbb1a;color:#07152a;transform:translateY(-1px)}
+.rg-hd .rg-lang:hover{background:#0a7ba6;border-color:#0a7ba6;color:#fff}
+.rg-hd .rg-quote{display:inline-flex;align-items:center;gap:.45rem;padding:.72rem 1.2rem;border-radius:10px;background:#0a7ba6;color:#fff;font-size:.86rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,transform .2s}
+.rg-hd .rg-quote:hover{background:#1d6584;color:#fff;transform:translateY(-1px)}
 .rg-hd .rg-menu{display:none}
 
 /* Home page: the bar sits over the hero, transparent with dark text, and turns navy once scrolled */
@@ -705,16 +705,16 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .rg-hd .rg-in{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.6);box-shadow:0 10px 30px -18px rgba(15,34,54,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .rg-hd .rg-logo img{filter:none}
 .rg-hd .rg-lk{color:#0f2236}
-.rg-hd .rg-lk:hover,.rg-hd .rg-lk.on{color:#b57f00}
+.rg-hd .rg-lk:hover,.rg-hd .rg-lk.on{color:#0a7ba6}
 .rg-hd .rg-nav>*+*::before{background:rgba(15,34,54,.2)}
 .rg-hd .rg-lang{border-color:rgba(15,34,54,.25);background:rgba(255,255,255,.55);color:#0f2236}
-.rg-hd .rg-lang:hover{background:#f2a900;border-color:#f2a900;color:#07152a}
+.rg-hd .rg-lang:hover{background:#0a7ba6;border-color:#0a7ba6;color:#fff}
 .rg-hd .rg-menu{border-color:rgba(15,34,54,.25);background:rgba(255,255,255,.55)}
 .rg-hd .rg-menu span,.rg-hd .rg-menu span::before,.rg-hd .rg-menu span::after{background:#0f2236}
 /* Home hero starts under the bar and fills the screen below the announce strip */
 .hero.hero--photo{padding-top:6.5rem;min-height:calc(100vh - 3.6rem);min-height:calc(100svh - 3.6rem)}
 
-@media (max-width:1340px){.rg-hd .rg-lk{padding:.55rem .6rem;font-size:.8rem}.rg-hd .rg-logo img{height:2.5rem}}
+@media (max-width:1340px){.rg-hd .rg-lk{padding:.55rem .6rem;font-size:.8rem}.rg-hd .rg-logo img{height:1.95rem}}
 @media (max-width:1180px){
   .rg-hd .rg-in{padding-left:calc(.35rem + 2px)}
   .rg-hd .rg-act{margin-left:auto}
@@ -753,23 +753,24 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
   .rg-hd--over{margin-bottom:-4.4rem}
   .hero.hero--photo{padding-top:5.5rem}
   .rg-hd .rg-in{gap:.4rem;min-height:3.4rem;padding:.45rem .5rem .45rem .8rem;border-radius:14px}
-  .rg-hd .rg-logo img{height:2.1rem}
+  .rg-hd .rg-logo{margin-left:.4rem}
+  .rg-hd .rg-logo img{height:1.7rem}
   .rg-hd .rg-act{gap:.35rem}
   .rg-hd .rg-lang{padding:.32rem .6rem;font-size:.72rem}
   .rg-hd .rg-quote{padding:.55rem .7rem;font-size:.74rem;border-radius:8px}
   .rg-hd .rg-quote svg{display:none}
   .rg-hd .rg-menu{width:2.3rem;height:2.3rem}
 }
-@media (max-width:380px){.rg-hd .rg-logo img{height:1.8rem}.rg-hd .rg-quote{padding:.5rem .55rem;font-size:.7rem}}
+@media (max-width:380px){.rg-hd .rg-logo img{height:1.5rem}.rg-hd .rg-quote{padding:.5rem .55rem;font-size:.7rem}}
 
 /* ---------- Home "Our Services": pinned isometric layer stack (resources/views/home/services.blade.php, home.js initServiceScroll) ----------
    Plain white section; behind the stack, the Reganto mark that draws in and turns with the scroll.
    Navy text and navy layers, the active layer in the hero's gold. .svs-track is one screen plus 32vh per service; .svs-pin sticks
    for the whole track. home.js sets --pp (0..1) on .svs and .on / .past on the layers. */
-.svs{--svs-ink:#0f2236;--svs-dim:#4a5d6e;--svs-teal:#0a7ba6;--svs-gold:#f2a900;--svs-line:rgba(15,34,54,.12);
+.svs{--svs-ink:#0f2236;--svs-dim:#4a5d6e;--svs-teal:#0a7ba6;--svs-gold:#0a7ba6;--svs-line:rgba(15,34,54,.12);
   position:relative;margin-top:2rem;overflow:clip;background:#fff;color:var(--svs-ink)}
 .svs-track{position:relative;height:calc(100vh + var(--n,5) * 32vh)}
-.svs-pin{position:sticky;top:0;height:100vh;min-height:600px;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);gap:0 40px;align-items:center;padding:clamp(92px,12vh,116px) clamp(1.4rem,4vw,4rem) clamp(24px,4vh,44px)}
+.svs-pin{position:sticky;top:0;height:100vh;min-height:600px;overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);gap:0 40px;align-items:center;padding:clamp(92px,12vh,116px) var(--gutter) clamp(24px,4vh,44px)}
 /* Backdrop: plain white. Behind the stack, the Reganto mark (inline SVG) in faint brand colours: its strokes draw
    in over the first third of the scroll (--ex), then it turns and drifts with --pp, so it moves with the layers. */
 .svs-logo{position:absolute;z-index:0;left:50%;top:54%;width:min(95%,clamp(420px,min(46vw,72vh),700px));height:auto;pointer-events:none;
@@ -794,7 +795,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .svs-panel.on{display:block;animation:svs-in .7s cubic-bezier(.2,.8,.2,1) both}
 @keyframes svs-in{from{opacity:0;transform:translateY(16px)}}
 .svs-count{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:var(--svs-dim)}
-.svs-count b{color:#c98a00;font-weight:600}
+.svs-count b{color:#0a7ba6;font-weight:600}
 .svs-name{margin:0 0 10px;font-size:clamp(24px,2.3vw,36px);line-height:1.05;font-weight:800;text-transform:uppercase;color:var(--svs-ink)}
 .svs-short{margin:0 0 14px;font-size:15.5px;line-height:1.6;color:var(--svs-dim)}
 .svs-out{display:flex;align-items:baseline;gap:14px;margin:0 0 12px}
@@ -816,7 +817,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .svs-index button{padding:0;border:0;background:none;cursor:pointer;text-align:left;white-space:nowrap;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#6b7d8d;transition:color .2s}
 .svs-index button span{color:#9aabba}
 .svs-index button:hover,.svs-index button.on{color:var(--svs-ink)}
-.svs-index button.on span{color:#c98a00}
+.svs-index button.on span{color:#0a7ba6}
 .svs-index button:focus-visible{outline:2px solid var(--svs-teal);outline-offset:4px}
 
 /* Right: the isometric stack. --S is the layer size, --T its thickness, --G the gap, which opens over the
@@ -835,8 +836,8 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .svs-slab.on .svs-top{background:var(--svs-gold)}
 .svs-slab.on .svs-grid{opacity:.3}
 .svs-slab.on .svs-tt,.svs-slab.on .svs-tn{color:#0f2236}
-.svs-slab.on .svs-sf{background:#b87d00}
-.svs-slab.on .svs-sr{background:#8f6100}
+.svs-slab.on .svs-sf{background:#0a7ba6}
+.svs-slab.on .svs-sr{background:#0f4a63}
 .svs-slab.past .svs-top{background:#0c2232}
 .svs-slab.past .svs-tt{color:rgba(230,240,246,.6)}
 .svs-cap{position:absolute;z-index:2;left:26px;top:24px;display:inline-flex;align-items:center;gap:9px;margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#1d6a93}
@@ -854,7 +855,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 @media (max-width:900px){
   .svs{border-radius:1.4rem}
   .svs-track{height:auto}
-  .svs-pin{position:static;height:auto;min-height:0;overflow:visible;display:block;padding:3rem 1.2rem 2.4rem}
+  .svs-pin{position:static;height:auto;min-height:0;overflow:visible;display:block;padding:3rem max(var(--gutter),1rem) 2.4rem}
   
   .svs-scene,.svs-index{display:none}
   .svs-panels{max-width:none;padding-top:8px}
@@ -865,7 +866,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 /* ---------- Home sections after Services (work, why, reviews, faq, logos): same calm language as .svs ----------
    Plain white, a [ LABEL ] tag with a gold square, a heavy uppercase navy heading with a teal ending, solid colours.
    Each section has one animation of its own, run when the section gets .in (site.js data-replay). */
-.hm{--hm-ink:#0f2236;--hm-dim:#4a5d6e;--hm-teal:#0a7ba6;--hm-gold:#f2a900;--hm-line:rgba(15,34,54,.12);background:#fff;color:var(--hm-ink)}
+.hm{--hm-ink:#0f2236;--hm-dim:#4a5d6e;--hm-teal:#0a7ba6;--hm-gold:#0a7ba6;--hm-line:rgba(15,34,54,.12);background:#fff;color:var(--hm-ink)}
 .hm-head{text-align:center;max-width:56rem;margin:0 auto clamp(1.8rem,4vh,2.8rem)}
 .hm-eb{display:inline-flex;align-items:center;gap:10px;margin:0 0 14px;font-family:inherit;font-size:12px;letter-spacing:.2em;color:#1d6a93}
 .hm-eb i{width:7px;height:7px;background:var(--hm-gold)}
@@ -876,7 +877,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .hm.in .hm-head .hm-h2::after{transform:scaleX(1)}
 .hm-sub{margin:16px auto 0;max-width:36rem;font-size:1rem;line-height:1.6;color:var(--hm-dim)}
 .hm-sub a{color:var(--hm-teal);font-weight:600;text-decoration:underline;text-underline-offset:3px}
-.hm-sub b{color:#c98a00}
+.hm-sub b{color:#0a7ba6}
 .hm-btn{position:relative;display:inline-flex;align-items:center;gap:18px;padding:6px 6px 6px 20px;background:var(--hm-teal);color:#fff;font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s}
 .hm-btn span{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;background:var(--hm-ink);color:#fff;transition:transform .25s}
 .hm-btn:hover{background:#005a7d;color:#fff}
@@ -900,8 +901,8 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .hm-work .wk2-card:hover .wk2-shot img{transform:scale(1.05)}
 .hm-work .wk2-cap{padding:.85rem 1rem;background:#0f2236;transform:translateY(101%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .hm-work .wk2-card:hover .wk2-cap,.hm-work .wk2-card:focus-visible .wk2-cap{transform:none}
-.hm-work .wk2-cap small{color:var(--hm-gold);font-family:inherit}
-.hm-work .wk2-go{border-radius:0;background:var(--hm-gold);color:#0f2236}
+.hm-work .wk2-cap small{color:#fff;font-family:inherit}
+.hm-work .wk2-go{border-radius:0;background:#0a7ba6;color:#fff}
 .hm-work .wk2-more .btn{border-radius:0;background:var(--hm-teal)}
 @media (hover:none){.hm-work .wk2-cap{transform:none}}
 
@@ -914,7 +915,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .hm-why.in .hw-cols article::before{transform:scaleX(1)}
 .hw-ico{display:inline-flex;align-items:center;justify-content:center;width:3rem;height:3rem;margin-bottom:1.1rem;background:var(--hm-ink);color:#fff;transform:rotate(-90deg) scale(.4);opacity:0;transition:transform .6s cubic-bezier(.34,1.56,.64,1) calc(.35s + var(--k) * .18s),opacity .3s calc(.35s + var(--k) * .18s),background .25s}
 .hm-why.in .hw-ico{transform:none;opacity:1}
-.hw-cols article:hover .hw-ico{background:var(--hm-gold);color:var(--hm-ink)}
+.hw-cols article:hover .hw-ico{background:#0a7ba6;color:#fff}
 .hw-cols h3{margin:0 0 .5rem;font-size:1.05rem;font-weight:800;color:var(--hm-ink)}
 .hw-cols p{margin:0;font-size:.88rem;line-height:1.6;color:var(--hm-dim)}
 .hw-list{list-style:none;margin:0 auto;padding:0;max-width:72rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem 2rem}
@@ -939,14 +940,14 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
    behind the text, empty stars are grey, and the reviewer sits under a hairline. The deck motion is unchanged. */
 .hm-rev .cf{--h:18.5rem}
 .hm-rev .rv-card{overflow:hidden;padding:1.8rem 1.7rem 1.5rem;gap:.9rem;border-color:#e6eef4}
-.rv-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--hm-teal),var(--hm-gold));transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1) .25s}
+.rv-card::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--hm-teal),#1d6584);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1) .25s}
 .rv-card.on::before{transform:scaleX(1)}
 .rv-mark{position:absolute;right:1.1rem;top:-.9rem;font:900 8rem/1 Georgia,"Times New Roman",serif;color:rgba(10,123,166,.07);pointer-events:none;transition:color .6s}
 .rv-card.on .rv-mark{color:rgba(10,123,166,.14)}
 .rv-top{position:relative;display:flex;align-items:center;justify-content:space-between;gap:1rem}
 .hm-rev .rv-stars{color:#d5dee6;font-size:1rem;letter-spacing:.1em}
 .hm-rev .rv-stars span{color:var(--hm-gold)}
-.rv-score{padding:.22rem .55rem;background:#fff5d9;color:#946500;font-size:.72rem;font-weight:800;letter-spacing:.04em}
+.rv-score{padding:.22rem .55rem;background:#e4f1f8;color:#0a7ba6;font-size:.72rem;font-weight:800;letter-spacing:.04em}
 .hm-rev .rv-card blockquote{position:relative;margin:0;flex:1;font-size:.95rem;line-height:1.7;color:#33475a;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .hm-rev .rv-card figcaption{position:relative;padding-top:.95rem;border-top:1px solid var(--hm-line)}
 .hm-rev .rv-card figcaption b{color:var(--hm-ink);font-size:.93rem}
@@ -1142,7 +1143,7 @@ html[lang="bn"] h1,html[lang="bn"] h2,html[lang="bn"] h3{line-height:1.35}
 .ct-pair small{display:block;margin-top:4px;font-family:inherit;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#7d8fa0}
 .ct-steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;counter-reset:ct}
 .ct-steps li{display:grid;grid-template-columns:2.2rem 1fr;column-gap:8px;counter-increment:ct}
-.ct-steps li::before{content:counter(ct,decimal-leading-zero);grid-row:span 2;font-family:inherit;font-size:12px;color:#c98a00;padding-top:3px}
+.ct-steps li::before{content:counter(ct,decimal-leading-zero);grid-row:span 2;font-family:inherit;font-size:12px;color:#0a7ba6;padding-top:3px}
 .ct-steps b{font-size:.98rem;color:var(--hm-ink)}
 .ct-steps span{font-size:.88rem;line-height:1.5;color:var(--hm-dim)}
 

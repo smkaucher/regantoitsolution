@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex,nofollow">
     <title>@yield('title', 'Dashboard') – Admin</title>
+    @include('partials.favicons')
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}">
 </head>
 <body class="ad">
@@ -19,7 +20,7 @@
     ];
 @endphp
 <aside class="ad-side">
-    <a class="ad-brand" href="{{ route('admin.dashboard') }}">Reganto <small>Admin</small></a>
+    <a class="ad-brand" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/img/logo.svg') }}" alt="Reganto IT Solution" width="1232" height="232"><small>Admin</small></a>
     <nav>
         @foreach($nav as [$label, $route, $match])
             <a href="{{ route(str_ends_with($route, '.*') ? str_replace('.*', '.index', $route) : $route) }}" class="{{ request()->routeIs($route) ? 'on' : '' }}">{{ $label }}@if($match === 'requests' && ($newReq = \App\Models\ProjectRequest::where('status', 'new')->count())) <span class="ad-badge">{{ $newReq }}</span>@endif</a>

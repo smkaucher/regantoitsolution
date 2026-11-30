@@ -50,6 +50,7 @@
                         @if($pic)<label class="ad-check"><input type="checkbox" name="items[{{ $i }}][remove_image]" value="1" data-confirm-title="Remove this picture?" data-confirm="The pop-up will use the service's image instead. The picture is deleted when you click Save service." data-confirm-ok="Remove"> Remove</label>@endif
                         @error("items.$i.image")<em>{{ $message }}</em>@enderror
                     </div>
+                    @if(!empty($it['id']))<a class="ad-item-up" href="{{ route('admin.services.media.index', [$service, $it['id']]) }}" style="display:inline-block">Page gallery ({{ $service->items->firstWhere('id', $it['id'])?->media()->count() ?? 0 }})</a>@endif
                     <button type="button" class="ad-link-danger" data-remove data-confirm-title="Remove this item?" data-confirm="“{{ $it['title'] ?? 'This item' }}” is taken off the list. It's deleted from the website, with its picture, when you click Save service." data-confirm-ok="Remove">Remove</button>
                 </div>
             @endforeach

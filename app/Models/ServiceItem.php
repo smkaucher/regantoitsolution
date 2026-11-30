@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ServiceItem extends Model
 {
@@ -14,5 +15,10 @@ class ServiceItem extends Model
     public function service(): BelongsTo
     {
         return $this->belongsTo(Service::class);
+    }
+
+    public function media(): HasMany
+    {
+        return $this->hasMany(ServiceItemMedia::class)->orderBy('sort_order')->orderBy('id');
     }
 }

@@ -20,6 +20,16 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // A React page change (Inertia) that hits an error page (404, 419, 500...): load that address normally, so
+        // the visitor gets the usual Blade error page instead of an error inside a pop-up.
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $e, \Illuminate\Http\Request $request) {
+            if ($request->header('X-Inertia') && $response->getStatusCode() >= 400 && $response->getStatusCode() !== 422) {
+                return \Inertia\Inertia::location($request->fullUrl());
+            }
+
+            return $response;
+        });
+
         // Admin: a save after the session timed out (419). Instead of "Page Expired", go back to the form with what
         // was typed. If the admin was signed out too, the text is kept and put back right after logging in again.
         // (Laravel has already turned the TokenMismatchException into an HTTP 419 exception by the time this runs.)

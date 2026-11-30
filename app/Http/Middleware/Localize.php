@@ -25,6 +25,8 @@ class Localize
             $response->setContent(Translator::html((string) $response->getContent()));
         }
 
-        return $response->header('Vary', 'Cookie');
+        $response->headers->set('Vary', 'Cookie');   // not ->header(): a streamed reply (the AI chat) has no such helper
+
+        return $response;
     }
 }

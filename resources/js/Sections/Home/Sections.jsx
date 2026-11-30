@@ -86,7 +86,7 @@ export function Work({ projects, workOrder }) {
     return (
         <section className="block wk2 hm hm-work" data-wk2 data-order={JSON.stringify(workOrder)} data-replay data-threshold="0.12">
             <div className="hm-head">
-                <p className="hm-eb"><i></i>[ OUR WORK ]</p>
+                <p className="hm-eb"><i></i>OUR WORK</p>
                 <h2 className="hm-h2">Recent work that <em>drives results.</em></h2>
             </div>
             <div className="wk2-tabs" role="tablist">
@@ -120,7 +120,7 @@ export function Features({ siteName }) {
     return (
         <section className="hm hm-why" data-replay data-threshold="0.2">
             <div className="hm-head">
-                <p className="hm-eb"><i></i>[ WHY CHOOSE US ]</p>
+                <p className="hm-eb"><i></i>WHY CHOOSE US</p>
                 <h2 className="hm-h2">Why businesses choose <em>{siteName}.</em></h2>
                 <p className="hm-sub">From first idea to final experience.</p>
             </div>
@@ -149,7 +149,7 @@ export function Reviews({ testimonials, reviewUrl }) {
     return (
         <section className="block hm hm-rev" data-replay data-threshold="0.2">
             <div className="hm-head">
-                <p className="hm-eb"><i></i>[ CLIENT REVIEWS ]</p>
+                <p className="hm-eb"><i></i>CLIENT REVIEWS</p>
                 <h2 className="hm-h2">What clients say about <em>working with us.</em></h2>
                 <p className="hm-sub"><b>★ 4.9</b> out of 5 from 30+ reviews. <a href="https://clutch.co/">Read them on Clutch</a></p>
             </div>
@@ -187,7 +187,7 @@ export function Reviews({ testimonials, reviewUrl }) {
             <dialog className="rv-dlg" data-review-dialog aria-labelledby="rv-title">
                 <form className="rv-form" method="POST" action={reviewUrl} encType="multipart/form-data" data-review-form noValidate>
                     <button type="button" className="rv-x" data-review-close aria-label="Close">×</button>
-                    <p className="hm-eb"><i></i>[ YOUR REVIEW ]</p>
+                    <p className="hm-eb"><i></i>YOUR REVIEW</p>
                     <h3 id="rv-title">Share your experience</h3>
                     <p className="rv-note">Your review shows on the site after our team checks it.</p>
                     <fieldset className="rv-rate">
@@ -225,16 +225,21 @@ export function Faq({ faqs }) {
         <section className="block faq hm hm-faq" data-replay data-threshold="0.15">
             <div className="hf-side">
                 <div className="hm-head">
-                    <p className="hm-eb"><i></i>[ FAQ ]</p>
+                    <p className="hm-eb"><i></i>FAQ</p>
                     <h2 className="hm-h2">Questions, <em>answered.</em></h2>
                     <p className="hm-sub">Can't find what you need? Ask us directly.</p>
                 </div>
-                <a className="hm-btn" href="/contact">Ask a question <span><Icon name="arrow-right" size="14" /></span></a>
+                <div className="hf-ask">
+                    <b>Still have a question?</b>
+                    <span>Tell us what you need and we'll answer within 30 minutes.</span>
+                    <a className="hm-btn" href="/contact#brief">Ask a question <span><Icon name="arrow-right" size="14" /></span></a>
+                </div>
             </div>
             <div className="hf-list">
                 {faqs.map((f, i) => (
                     <details key={i} style={{ '--k': i }}>
                         <summary>
+                            <b className="hf-n" aria-hidden="true">{pad(i + 1)}</b>
                             <span className="faq-q">{f.question}</span>
                             <span className="hf-plus" aria-hidden="true"></span>
                         </summary>

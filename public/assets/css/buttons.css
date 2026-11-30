@@ -1,0 +1,40 @@
+/* Buttons: one shape across the whole website, a rounded square (no sharp corners, no pills). Loaded last, so it wins.
+   Big buttons with an arrow tile (.hm-btn, .svs-cta, .svx-go, .ctf-send, .cta2-go) round the tile too, a little less than the button
+   so the gap between them stays even. Chips and tabs (small selectable labels) keep their own shape. */
+:root{--btn-r:12px;--btn-r-in:8px}
+
+.hm-btn,.svs-cta,.svx-go,.ctf-send,.cta2-go,.ct-btn,.btn,.btn-sm,.btn-block,
+.rg-hd .rg-quote,.rg-hd .rg-lang,.rg-hd .rg-menu,
+.bf-send,.gp-btn,.hm-rev button,.ct-form button[type=submit],.aic-form button,.pt-card,
+.h2-ghost-btn,.ptm-close{border-radius:var(--btn-r)}
+
+.hm-btn span,.svs-cta span,.svx-go span,.ctf-send span{border-radius:var(--btn-r-in)}
+
+/* the language switch: the box and the two halves inside it */
+.rg-hd .rg-lang{border-radius:var(--btn-r)}
+.rg-hd .rg-lang span{border-radius:var(--btn-r-in)}
+
+/* the shine that sweeps over the big buttons must stay inside the rounded shape */
+.svx-go,.ctf-send,.hm-btn,.svs-cta{overflow:hidden}
+
+/* the bar's own corners, the phone menu button and the open phone menu */
+@media (max-width:1180px){.rg-hd .rg-menu{border-radius:var(--btn-r)}}
+
+/* the smaller buttons: arrows of the carousels, the social icons in the footer, the filter tabs, the chips */
+.btn.btn-sm,.cf-arrow,.closing-soc a,.cf-arrow.prev,.cf-arrow.next{border-radius:var(--btn-r)}
+.wk2-tabs,.wk2-tabs button,.dz-chips button,.bf-chip span,.ctf-chip span,.pt-go,.svs-index button{border-radius:10px}
+.wk2-tabs{border-radius:14px}
+
+/* Language switch: a soft pill with a round flag that slides across (England = English at the left, Bangladesh = Bangla at the right).
+   No border; the pill is pressed in, the flag is raised. */
+.rg-hd .rg-lang{position:relative;display:block;flex:none;width:58px;height:32px;padding:0;border:0;border-radius:999px;background:#e9edf1;
+  box-shadow:inset 2px 2px 5px rgba(15,34,54,.18),inset -2px -2px 5px rgba(255,255,255,.9);cursor:pointer;font-size:0;line-height:0}
+.rg-hd .rg-lang:hover{background:#e9edf1}
+.rg-hd .rg-lang .rg-knob{position:absolute;left:3px;top:3px;display:block;box-sizing:border-box;min-width:0;padding:0;width:26px;height:26px;border-radius:50%;background:#fff;
+  box-shadow:0 2px 5px rgba(15,34,54,.35),0 0 0 1.5px #fff;transition:transform .26s cubic-bezier(.4,.1,.2,1)}
+.rg-hd .rg-lang.is-bn .rg-knob{transform:translateX(26px)}
+.rg-hd .rg-lang:hover .rg-knob{box-shadow:0 3px 7px rgba(15,34,54,.42),0 0 0 1.5px #fff}
+.rg-hd .rg-lang:focus-visible{outline:3px solid #0a7ba6;outline-offset:2px}
+.rg-flag{display:block;width:26px;height:26px;border-radius:50%}
+@media (max-width:600px){.rg-hd .rg-lang{width:52px;height:30px}.rg-hd .rg-lang .rg-knob,.rg-flag{width:24px;height:24px}.rg-hd .rg-lang.is-bn .rg-knob{transform:translateX(22px)}}
+@media (prefers-reduced-motion:reduce){.rg-hd .rg-lang .rg-knob{transition:none}}

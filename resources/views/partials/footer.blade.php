@@ -28,12 +28,12 @@
             <a href="mailto:{{ $site['email'] ?? '' }}"><x-icon name="mail" /> Email Us</a>
             <a href="tel:{{ $tel }}"><x-icon name="phone" /> Call Now</a>
             <a href="{{ $site['whatsapp'] ?? '#' }}"><x-icon name="whatsapp" /> WhatsApp</a>
-            <p class="expert-live"><i></i> Available: 24/7</p>
+            <p class="expert-live">Available: 24/7</p>
         </aside>
     </div>
     <div class="closing-cols">
         <div class="closing-brand">
-            <img src="{{ asset('assets/img/logo.png') }}" alt="Reganto IT Solution">
+            <img src="{{ asset('assets/img/logo.svg') }}" alt="Reganto IT Solution">
             <b>Design • Development • Growth</b>
             <p>We craft clean UI/UX and high-performing websites for startups and businesses across United States and beyond.</p>
             <div class="closing-soc">
