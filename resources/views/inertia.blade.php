@@ -70,6 +70,7 @@
     @if($bn)<script>window.BN = {!! json_encode(\App\Http\Middleware\HandleInertiaRequests::dictionary(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!};</script>@endif
     @viteReactRefresh
     @vite('resources/js/app.jsx')
+    @include('partials.meta-pixel')
 </head>
 <body>
     @inertia

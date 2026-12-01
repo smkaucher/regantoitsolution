@@ -41,6 +41,7 @@
         $jsText = collect($jsText)->mapWithKeys(fn ($k) => [$k => app()->getLocale() === 'bn' ? \App\Support\Translator::text($k) : $k]);
     @endphp
     <script>window.T = {!! json_encode($jsText, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}; window.t = function (k) { return (window.T && window.T[k]) || k; };</script>
+    @include('partials.meta-pixel')
 </head>
 <body>
     @include('partials.announce')
