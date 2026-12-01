@@ -5,7 +5,7 @@
    Both post to ContactController@store, which saves the brief to Admin > Project requests (the phone must be an
    11-digit Bangladeshi number). */
 import { useRef, useState } from 'react';
-import { useForm } from '@inertiajs/react';
+import { useForm, usePage } from '@inertiajs/react';
 import Icon from './Icon';
 
 export const PHONE_OK = /^01[3-9]\d{8}$/;
@@ -22,6 +22,8 @@ const tr = (s) => (window.t ? window.t(s) : s);
 
 /* ---------- The Contact page form ---------- */
 export function BriefForm({ serviceTitles, preselect, timelines, sent, inline = false }) {
+    const { site = {} } = usePage().props;
+    const tel = (site.phone || '').replace(/[^\d+]/g, '');
     const form = useForm({ website: '', name: '', phone: '', email: '', company: '', services: preselect || [], timeline: timelines[0], message: '' });
     const errors = form.errors;
     const d = form.data;
@@ -157,6 +159,7 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, inline = 
 
             <footer className="bf-foot">
                 <small>We reply within 30 minutes during working hours.</small>
+                {tel ? <a className="bf-call" href={'tel:' + tel}><Icon name="phone" size="15" /> Instant call</a> : null}
                 <button className="bf-send" type="submit" disabled={form.processing || sending}>Submit <Icon name="arrow-right" size="15" /></button>
             </footer>
         </form>
