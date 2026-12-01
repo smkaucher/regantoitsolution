@@ -9,7 +9,7 @@ import ServicePop from '../Components/ServicePop';
 import { initServicePop } from '../lib/servicePop';
 import { initLinks } from '../lib/links';
 import { watchTranslations } from '../lib/translate';
-import { lowEnd } from '../lib/perf';
+import { slowNet } from '../lib/perf';
 
 const url = (p) => p; // same-site paths; kept as a function so links read like the Blade url() calls
 
@@ -209,7 +209,7 @@ function Chat() {
         let api = null, stopped = false, hide = 0, idleId = 0;
                 const onSay = (title, sub, ms) => { setSay({ title, sub }); clearTimeout(hide); hide = setTimeout(() => setSay(null), ms || 3000); };
         const go = () => {
-            if (lowEnd()) { setFallback(true); return; }   // slow network or weak device: the plain round robot button, no Three.js download
+            if (slowNet()) { setFallback(true); return; }   // Data Saver / 2G: the plain round robot button, no Three.js download (weak phones get the light 3D)
             import('../lib/robot3d')
                 .then((m) => {
                     if (stopped) return;
