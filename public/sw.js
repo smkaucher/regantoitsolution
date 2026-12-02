@@ -3,7 +3,7 @@
    - Scripts, styles and images: served from storage at once; refreshed quietly in the background.
    - Pages: a page seen before shows at once from storage while a fresh copy is fetched for the next visit (first visits: network).
    Change VERSION to throw away every stored copy. */
-const VERSION = 'rg-v3';
+const VERSION = 'rg-v4';
 const FILES = VERSION + '-files';
 const PAGES = VERSION + '-pages';
 const SLOW_MS = 3000;

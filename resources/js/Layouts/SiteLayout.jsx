@@ -137,10 +137,12 @@ function Footer({ site, navServices, legalLinks = [], year }) {
     }, []);
 
     return (
-        <footer className="ft" id="contact" ref={root}>
+        <footer className="ft" id="contact">
+            {/* the video plays only behind this top box; everything below it sits on the flat footer colour */}
+            <div className="ft-hero" ref={root}>
             <video className="ft-video" ref={vid} muted loop playsInline preload="none" aria-hidden="true" tabIndex={-1} />
             <div className="ft-shade" aria-hidden="true"></div>
-            <div className="ft-in">
+            <div className="ft-hero-in">
                 <div className="ft-top">
                     <div className="ft-ask">
                         <h2>Let’s build something bold, together.</h2>
@@ -163,6 +165,9 @@ function Footer({ site, navServices, legalLinks = [], year }) {
                         <p className="ft-live">Available 24/7</p>
                     </aside>
                 </div>
+            </div>
+            </div>
+            <div className="ft-in">
                 <div className="ft-cols">
                     <div className="ft-brand">
                         <img src="/assets/img/logo.svg" alt="Reganto IT Solution" width="1232" height="232" />
