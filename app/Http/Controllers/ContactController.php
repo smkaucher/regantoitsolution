@@ -51,7 +51,8 @@ class ContactController extends Controller
         $plan = isset($data['plan_id']) ? \App\Models\PricingPlan::with('group')->find($data['plan_id']) : null;
         unset($data['plan_id']);
 
-        ProjectRequest::create($data + ['package' => $plan?->requestLabel(), 'status' => 'new', 'ip' => $request->ip()]);
+        // a booked package fills the Budget column with the package's own price ("৳30,000", or "Custom quote")
+        ProjectRequest::create(($plan ? ['budget' => $plan->priceLabel()] : []) + $data + ['package' => $plan?->requestLabel(), 'status' => 'new', 'ip' => $request->ip()]);
 
         // the home page laptop sends the brief with fetch and stays on the page
         return $request->expectsJson() ? response()->json(['ok' => true]) : redirect()->to(route('contact') . '#brief')->with('brief_sent', true);
