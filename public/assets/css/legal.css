@@ -1,0 +1,36 @@
+/* Privacy Policy and Terms & Conditions (resources/js/Pages/Legal.jsx) */
+.lg{padding-bottom:clamp(2rem,6vh,4rem)}
+.lg-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem 2rem;margin-bottom:2rem;padding:1rem 1.3rem;border-radius:1.2rem;background:linear-gradient(120deg,#e8f4fa,#f6fbfe);border:1px solid #d3e8f2}
+.lg-date{display:inline-flex;align-items:center;gap:.5rem;font-size:.88rem;font-weight:700;color:#14516b}
+.lg-date svg{padding:3px;border-radius:50%;background:#0a7ba6;color:#fff;box-sizing:content-box;width:12px;height:12px}
+.lg-hl{display:flex;flex-wrap:wrap;gap:.6rem}
+.lg-hl li{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .9rem;border-radius:999px;background:#fff;border:1px solid #d3e8f2;font-size:.82rem;font-weight:600;color:#0f2236}
+.lg-hl svg{color:#0a7ba6}
+.lg-wrap{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:clamp(1.5rem,4vw,3.5rem);align-items:start}
+.lg-toc{position:sticky;top:6.5rem;padding:1.3rem 1.2rem;border-radius:1.2rem;background:#fff;border:1px solid var(--hm-line,#e3eaf0);box-shadow:0 16px 36px -28px rgba(15,34,54,.5)}
+.lg-toc b{display:block;margin-bottom:.8rem;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:#0a7ba6}
+.lg-toc ol{display:grid;gap:.1rem;counter-reset:lg;list-style:none;padding:0;margin:0}
+.lg-toc li{counter-increment:lg}
+.lg-toc a{display:flex;gap:.6rem;padding:.42rem .6rem;border-radius:.6rem;font-size:.86rem;color:#4a5d6e;transition:background .2s,color .2s}
+.lg-toc a::before{content:counter(lg,decimal-leading-zero);font-weight:700;font-size:.72rem;padding-top:.15rem;color:#9fb3c2}
+.lg-toc a:hover{background:#f1f8fc;color:#0f2236}
+.lg-toc a.on{background:#e3f2f9;color:#0a5f82;font-weight:700}
+.lg-toc a.on::before{color:#0a7ba6}
+.lg-body{display:grid;gap:1.1rem;min-width:0}
+.lg-sec{display:grid;grid-template-columns:3.2rem minmax(0,1fr);gap:1.2rem;padding:1.6rem 1.7rem;border-radius:1.2rem;background:#fff;border:1px solid var(--hm-line,#e3eaf0);scroll-margin-top:6.5rem;transition:box-shadow .25s,border-color .25s}
+.lg-sec:hover{border-color:#bfe0ef;box-shadow:0 18px 38px -30px rgba(10,123,166,.7)}
+.lg-n{display:grid;place-items:center;width:3rem;height:3rem;border-radius:.9rem;background:linear-gradient(145deg,#0d93c6,#0a5f82);color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.02em}
+.lg-sec h2{text-align:left;margin:0 0 .6rem;font-size:1.25rem;letter-spacing:-.01em;color:#0f2236}
+.lg-sec p{margin:0 0 .7rem;line-height:1.75;color:#3d4f5e;font-size:.97rem}
+.lg-sec p:last-child{margin-bottom:0}
+.lg-contact{padding:2rem 1.8rem;border-radius:1.4rem;background:linear-gradient(160deg,#0d3f57,#0a7ba6);color:#fff}
+.lg-contact h2{text-align:left;margin:0 0 .3rem;font-size:1.4rem;color:#fff}
+.lg-contact p{margin:0 0 1.2rem;color:rgba(255,255,255,.82)}
+.lg-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.8rem}
+.lg-cards a{display:flex;gap:.8rem;align-items:flex-start;padding:.9rem 1rem;border-radius:1rem;background:rgba(255,255,255,.12);overflow-wrap:anywhere;font-size:.9rem;transition:background .2s}
+.lg-cards a:hover{background:rgba(255,255,255,.22)}
+.lg-cards svg{flex:none;margin-top:.15rem}
+.lg-cards small{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75;margin-bottom:.15rem}
+@media (max-width:900px){.lg-wrap{grid-template-columns:1fr}.lg-toc{position:static}.lg-toc ol{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.lg-toc ol{grid-template-columns:1fr}.lg-sec{grid-template-columns:1fr;padding:1.3rem 1.2rem}.lg-n{width:2.6rem;height:2.6rem}}
+html{scroll-padding-top:6rem}

@@ -4,12 +4,13 @@
 
    It lives there: it looks towards the mouse, blinks, and between idle moments does something on its own: waves "hi",
    walks along the corner, sits down for a nap (zzz), dances, jumps, spins, scratches its head, flexes, or takes out a big
-   tablet and scrolls it (headphones on). Weak phones get a lighter 3D (no environment map, fewer segments, 30 fps). Hovering it
+   tablet and scrolls it (headphones on). [Now: one hello jump, the tablet scroll, then a loop of listening to a song, dancing
+   and walking, with the tablet always in its left hand.] Weak phones get a lighter 3D (no environment map, fewer segments, 30 fps). Hovering it
    makes it wave. Each activity can say a short line in the speech bubble (onSay).
 
    bootRobot({ canvas, onSay, onLost }) -> { wave(), dispose() } or null when there is no WebGL.
    Three.js is bundled into this file's own chunk, so it only loads after the page has finished loading.
-   With reduced motion it draws one still frame and only waves (briefly) on hover. */
+   With reduced motion it draws one still frame and nothing moves. */
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { lowEnd } from './perf';
@@ -17,6 +18,7 @@ import { lowEnd } from './perf';
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (u) => u * u * (3 - 2 * u);
+const lerp = (a, b, u) => a + (b - a) * u;
 const TAU = Math.PI * 2;
 const WALK_X = 0.95;       // how far it strolls to each side (model units)
 const GROUND = -1.53;      // the floor under its feet
@@ -210,8 +212,64 @@ export function bootRobot({ canvas, onSay, onLost }) {
   tablet.add(mesh(new THREE.PlaneGeometry(0.26, 0.016), new THREE.MeshBasicMaterial({ color: 0xffffff }), 0, -0.5, 0.0352));   // home bar
   tablet.position.set(0, -0.02, 0.55);
   tablet.rotation.x = -0.12;
-  tablet.visible = false;
   robot.add(tablet);
+
+  // music notes: two tiny canvas pictures used as sprites, shown only while a song plays
+  function noteTex(ch) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const g = c.getContext('2d');
+    g.font = 'bold 52px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#1d7da3';
+    g.fillText(ch, 32, 34);
+    const tx = new THREE.CanvasTexture(c);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    return tx;
+  }
+  const noteTexs = [noteTex('\u266A'), noteTex('\u266B')];
+  const notes = [0, 1, 2, 3].map((i) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTexs[i % 2], transparent: true, opacity: 0, depthWrite: false }));
+    sp.scale.set(0.36, 0.36, 1);
+    sp.visible = false;
+    robot.add(sp);
+    return sp;
+  });
+
+  // the music player shown on the tablet while a song plays: a spinning record, dancing equaliser bars and a moving progress
+  // bar, redrawn on a small canvas a few times a second (and only while the song plays)
+  const musicCanvas = document.createElement('canvas');
+  musicCanvas.width = 256; musicCanvas.height = 320;
+  const mg = musicCanvas.getContext('2d');
+  const musicTex = new THREE.CanvasTexture(musicCanvas);
+  musicTex.colorSpace = THREE.SRGBColorSpace;
+  let showingMusic = false, mFrame = 0;
+  const mrr = (x, y, w, h, r, fill) => { mg.fillStyle = fill; mg.beginPath(); if (mg.roundRect) mg.roundRect(x, y, w, h, r); else mg.rect(x, y, w, h); mg.fill(); };
+  function drawMusic(tm) {
+    const bg = mg.createLinearGradient(0, 0, 0, 320); bg.addColorStop(0, '#0c2233'); bg.addColorStop(1, '#14506b');
+    mg.fillStyle = bg; mg.fillRect(0, 0, 256, 320);
+    mg.save(); mg.translate(128, 100); mg.rotate(tm * 1.6);                          // the record, spinning
+    mg.fillStyle = '#0a1620'; mg.beginPath(); mg.arc(0, 0, 70, 0, TAU); mg.fill();
+    mg.strokeStyle = 'rgba(127,243,255,.25)'; mg.lineWidth = 2;
+    for (const r of [58, 48, 38]) { mg.beginPath(); mg.arc(0, 0, r, 0, TAU); mg.stroke(); }
+    const lab = mg.createLinearGradient(-26, -26, 26, 26); lab.addColorStop(0, '#2f8fb5'); lab.addColorStop(1, '#7ff3ff');
+    mg.fillStyle = lab; mg.beginPath(); mg.arc(0, 0, 26, 0, TAU); mg.fill();
+    mg.fillStyle = '#0a1620'; mg.beginPath(); mg.arc(0, 0, 5, 0, TAU); mg.fill();
+    mg.strokeStyle = 'rgba(255,255,255,.55)'; mg.lineWidth = 5; mg.beginPath(); mg.arc(0, 0, 64, 0.3, 1.0); mg.stroke();   // a shine, so the spin shows
+    mg.restore();
+    mrr(54, 188, 148, 11, 5, 'rgba(255,255,255,.92)'); mrr(86, 208, 84, 7, 3, 'rgba(255,255,255,.45)');
+    for (let i = 0; i < 16; i++) {                                                   // equaliser bars
+      const h = 8 + (Math.abs(Math.sin(tm * 5.2 + i * 0.8)) * 0.6 + Math.abs(Math.sin(tm * 3.3 + i * 1.7)) * 0.4) * 44;
+      mrr(24 + i * 14, 262 - h, 9, h, 3, i % 3 === 0 ? '#7ff3ff' : '#4cc3e6');
+    }
+    mrr(28, 276, 200, 5, 2, 'rgba(255,255,255,.2)');                                 // progress
+    const pw = 200 * ((tm * 0.04) % 1);
+    mrr(28, 276, pw, 5, 2, '#7ff3ff');
+    mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(28 + pw, 278.5, 6, 0, TAU); mg.fill();
+    mrr(116, 292, 8, 20, 2, '#fff'); mrr(134, 292, 8, 20, 2, '#fff');               // pause button: it is playing
+    mg.fillStyle = 'rgba(255,255,255,.8)';
+    mg.beginPath(); mg.moveTo(84, 302); mg.lineTo(98, 293); mg.lineTo(98, 311); mg.fill();
+    mg.beginPath(); mg.moveTo(172, 302); mg.lineTo(158, 293); mg.lineTo(158, 311); mg.fill();
+    musicTex.needsUpdate = true;
+  }
 
   // soft shadow on the floor
   const halo = mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: 0x0a2f4a, transparent: true, opacity: 0.2 }), 0, GROUND - 0.02, 0);
@@ -229,7 +287,6 @@ export function bootRobot({ canvas, onSay, onLost }) {
 
   // ---- mouse: the head looks towards it ----
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
-  let over = false;
   const onMove = (e) => {
     if (e.pointerType === 'touch') return;
     const r = canvas.getBoundingClientRect();
@@ -238,11 +295,7 @@ export function bootRobot({ canvas, onSay, onLost }) {
     look.tx = clamp(dx, -1, 1) * 0.55;
     look.ty = clamp(dy, -1, 1) * 0.3;
   };
-  const onEnter = () => { over = true; if (act.name !== 'wave') begin('wave'); };
-  const onLeave = () => { over = false; };
   window.addEventListener('pointermove', onMove, { passive: true });
-  canvas.addEventListener('pointerenter', onEnter);
-  canvas.addEventListener('pointerleave', onLeave);
   window.addEventListener('resize', resize);
 
   /* ---------- Pose: every joint has a current value P and a wanted value T; the activity sets T each frame ---------- */
@@ -253,6 +306,7 @@ export function bootRobot({ canvas, onSay, onLost }) {
     elL: 0.1, elR: 0.1,                         // elbow bend
     hx: 0, hz: 0, hy: 0,                        // head: nod, tilt, extra turn
     eye: 1,                                     // eye height (1 = open, 0.08 = shut)
+    nt: 0,                                      // music notes: 0 = none, 1 = floating up
     tb: 0,                                      // tablet: 0 = away, 1 = held up (both arms reach it)
   };
   const P = { ...DEF };
@@ -261,15 +315,16 @@ export function bootRobot({ canvas, onSay, onLost }) {
   let t = 0;                                    // clock
   let phase = 0;                                // walking cycle
   let spinning = false;
+  let bob = 0;                                  // the tablet bouncing in the hand (dance)
 
-  const ACTS = { idle: 0, wave: 2.6, walk: 99, sit: 7.4, dance: 4.6, jump: 2.4, spin: 2.0, scratch: 3.4, flex: 2.8, tablet: 6.4 };
-  // Only the very first wave says anything ("Hi!", above the robot's head, on its left); every other move is silent.
-  const SAY = { wave: ['Hi!', null] };
+  // The show: a hello jump, the tablet scroll, then a loop of: turn to itself + scroll + play a song and listen, dance, walk about
+  // (the tablet is always in its left hand). Nothing else.
+  const ACTS = { idle: 0, walk: 99, dance: 4.6, jump: 1.5, tablet: 6.4, music: 12 };
+  const SAY = { jump: ['Hi!', null] };          // the hello jump says "Hi!" once, above the robot's head
   let greeted = false;
-  let act = { name: 'idle', t: 0, len: 2, tx: 0, said: false };
-  let last = 'wave';
+  let act = { name: 'idle', t: 0, len: 1.2, tx: 0, said: false };
   function begin(name) {
-    act = { name, t: 0, len: name === 'idle' ? 1.6 + Math.random() * 2.4 : ACTS[name], tx: 0, said: false };
+    act = { name, t: 0, len: name === 'idle' ? 0.5 + Math.random() * 0.5 : ACTS[name], tx: 0, said: false };
     if (name === 'walk') {
       const far = x > 0 ? -WALK_X : WALK_X;
       act.tx = Math.random() < 0.65 ? far : (Math.random() * 2 - 1) * WALK_X;
@@ -277,40 +332,26 @@ export function bootRobot({ canvas, onSay, onLost }) {
     }
     const s = SAY[name];
     if (s && onSay && !greeted) { greeted = true; onSay(s[0], s[1], 3200); }
-    if (name !== 'idle') last = name;
   }
-  function wave() { if (act.name !== 'wave') begin('wave'); }
-  const MENU = ['walk', 'walk', 'dance', 'sit', 'jump', 'spin', 'scratch', 'flex', 'wave', 'tablet', 'tablet'];
-  function pickNext() {
-    let n; do { n = MENU[Math.floor(Math.random() * MENU.length)]; } while (n === last);
-    begin(n);
-  }
+  const INTRO = ['jump', 'tablet'];
+  const LOOP = ['music', 'dance', 'walk', 'tablet'];
+  let step = 0;
+  function pickNext() { begin(step < INTRO.length ? INTRO[step] : LOOP[(step - INTRO.length) % LOOP.length]); step++; }
+  function wave() { if (step === 0) pickNext(); }     // the page calls this once the robot has appeared: start the show
 
   function legsStand() { T.hl = T.hr = 0; T.kl = T.kr = 0; }
 
   function plan(dt) {
     T = { ...DEF };
+    bob = 0;
     const a = act, tt = a.t;
     // always a little alive: breathing
     T.y = Math.sin(t * 2.2) * 0.012;
     switch (a.name) {
       case 'idle':
         T.rz = Math.sin(t * 0.8) * 0.025;
-        if (a.t >= a.len) { if (!reduce && !over) pickNext(); else a.t = 0; }
+        if (a.t >= a.len && !reduce) pickNext();
         break;
-
-      case 'wave': {
-        const p = tt / a.len;
-        let up = Math.min(1, p * 5, (1 - p) * 5);
-        up = smooth(clamp(up, 0, 1));
-        T.upR = 0.22 + up * 2.35;
-        T.sxR = -up * 0.15;
-        T.elR = 0.1 + Math.sin(tt * 11) * 0.55 * up;
-        T.eye = 1 + 0.18 * up;
-        T.hz = Math.sin(tt * 5.5) * 0.06 * up;
-        if (tt >= a.len) begin('idle');
-        break;
-      }
 
       case 'walk': {
         const dx = a.tx - x, dir = dx >= 0 ? 1 : -1;
@@ -321,7 +362,7 @@ export function bootRobot({ canvas, onSay, onLost }) {
         if (!arrived) {
           T.hl = -s * 0.7; T.hr = s * 0.7;
           T.kl = 0.9 * Math.max(0, c); T.kr = 0.9 * Math.max(0, -c);
-          T.sxL = s * 0.6; T.sxR = -s * 0.6;
+          T.sxR = -s * 0.6;                       // the right arm swings; the left hand carries the tablet
           T.y += Math.abs(s) * 0.05;
           T.lean = 0.05;
           T.hz = s * 0.03;
@@ -330,89 +371,64 @@ export function bootRobot({ canvas, onSay, onLost }) {
         break;
       }
 
-      case 'sit': {
-        const sitting = tt > 0.5 && tt < 6.3;
-        if (sitting) {
-          T.y = -0.62; T.hl = T.hr = -1.45; T.kl = T.kr = 0.12;
-          T.sxL = T.sxR = -0.5; T.upL = T.upR = 0.18; T.elL = T.elR = 0.35;
-          T.ry = 0.35; T.lean = 0.04;
-          if (tt < 2.0) { T.hy = Math.sin(tt * 2.2) * 0.45; }                       // looks around
-          else if (tt < 5.0) {                                                       // dozes off
-            T.eye = 0.08; T.hx = 0.5; T.hz = Math.sin(tt * 1.4) * 0.07;
-            T.y += Math.sin(tt * 1.6) * 0.015;
-          } else if (tt < 5.5) { T.eye = 1.55; T.y += 0.05; T.hx = -0.1; }          // wakes with a start
-        } else if (tt >= 6.3) { T.hy = 0; }
-        if (tt >= a.len) begin('idle');
-        break;
-      }
-
       case 'dance': {
         const w = tt * TAU * 2.2, s = Math.sin(w), c = Math.cos(w);
         T.y += Math.abs(s) * 0.12;
+        bob = Math.abs(s) * 0.1;                  // the tablet bounces with the beat
         T.hl = -0.45 + s * 0.35; T.hr = -0.45 - s * 0.35;
         T.kl = 0.5 + Math.max(0, -s) * 0.5; T.kr = 0.5 + Math.max(0, s) * 0.5;
-        T.upL = 1.0 + s * 0.9; T.upR = 1.0 - s * 0.9;
-        T.elL = 0.6 + c * 0.4; T.elR = 0.6 - c * 0.4;
+        T.upR = 1.0 - s * 0.9;
+        T.elR = 0.6 - c * 0.4;
         T.rz = s * 0.12; T.ry = Math.sin(w * 0.5) * 0.5; T.hz = -s * 0.12; T.hx = Math.abs(c) * 0.1;
         if (tt >= a.len) begin('idle');
         break;
       }
 
-      case 'jump': {
-        const per = 1.2, u = (tt % per) / per;
+      case 'jump': {                              // the hello jump: one big hop with the right hand waving in the air
+        const per = 1.2, u = clamp(tt / per, 0, 1);
         let y = 0, crouch = 0, air = 0;
         if (u < 0.22) crouch = Math.sin((u / 0.22) * Math.PI / 2);
         else if (u < 0.82) { const v = (u - 0.22) / 0.6; y = 0.8 * 4 * v * (1 - v); air = 1; }
-        else crouch = 1 - (u - 0.82) / 0.18 > 0 ? (1 - (u - 0.82) / 0.18) * 0.8 : 0;
+        else crouch = (1 - (u - 0.82) / 0.18) * 0.8;
         T.y += y - crouch * 0.16;
-        if (air) { T.hl = -0.35; T.hr = -0.2; T.kl = 0.7; T.kr = 0.55; T.upL = T.upR = 2.5; T.elL = T.elR = 0.2; T.eye = 1.3; }
-        else { T.hl = T.hr = -crouch * 0.75; T.kl = T.kr = crouch * 1.3; T.sxL = T.sxR = crouch * 0.5; T.upL = T.upR = 0.22 + crouch * 0.1; T.lean = crouch * 0.1; }
+        if (air) { T.hl = -0.35; T.hr = -0.2; T.kl = 0.7; T.kr = 0.55; T.upR = 2.5; T.elR = 0.2 + Math.sin(tt * 22) * 0.45; T.eye = 1.3; T.hz = Math.sin(tt * 14) * 0.06; }
+        else { T.hl = T.hr = -crouch * 0.75; T.kl = T.kr = crouch * 1.3; T.sxL = T.sxR = crouch * 0.5; T.lean = crouch * 0.1; }
         if (tt >= a.len) begin('idle');
         break;
       }
 
-      case 'spin': {
-        const p = clamp(tt / a.len, 0, 1);
-        spinning = true;
-        robot.rotation.y = smooth(p) * TAU * 2;
-        T.y += Math.sin(p * Math.PI) * 0.4;
-        T.upL = T.upR = 1.4; T.elL = T.elR = 0.15;
-        T.hl = -0.2; T.hr = 0.1; T.kl = 0.5; T.kr = 0.2;
-        T.eye = 1.25;
-        if (tt >= a.len) { spinning = false; robot.rotation.y = 0; P.ry = 0; begin('idle'); }
-        break;
-      }
-
-      case 'scratch': {
-        const g = smooth(clamp(Math.min(tt / 0.4, (a.len - tt) / 0.4), 0, 1));
-        T.upR = 0.22 + g * 2.1; T.elR = 0.1 + g * (1.35 + Math.sin(tt * 14) * 0.16);
-        T.hz = -0.18 * g; T.hy = Math.sin(tt * 1.5) * 0.25 * g; T.hx = -0.12 * g;
-        T.eye = 1 - 0.25 * g; T.rz = 0.03 * g;
-        if (tt >= a.len) begin('idle');
-        break;
-      }
-
-      case 'flex': {
-        const g = smooth(clamp(Math.min(tt / 0.35, (a.len - tt) / 0.35), 0, 1));
-        const pump = Math.sin(tt * 9) * 0.5 + 0.5;
-        T.upL = T.upR = 0.22 + g * 1.35;
-        T.elL = T.elR = 0.1 + g * (1.15 + pump * 0.3);
-        T.hl = -0.12 * g; T.hr = -0.12 * g; T.kl = T.kr = 0.25 * g;
-        T.y += g * pump * 0.05 - g * 0.04;
-        T.hx = -0.15 * g; T.eye = 1 + 0.2 * g;
-        if (tt >= a.len) begin('idle');
-        break;
-      }
-      case 'tablet': {
+      case 'tablet': {                            // lift the tablet and scroll it with the right hand
         const on = tt > 0.15 && tt < a.len - 0.7;
         T.tb = on ? 1 : 0;
         if (on) {
-          const touching = tt > 0.9 && ((tt - 0.9) * 1.7) % 1 < 0.55;
-          const cyc = ((tt - 0.9) * 1.7) % 1;
-          const u = tt <= 0.9 ? 0 : touching ? cyc / 0.55 : 1 - (cyc - 0.55) / 0.45;     // a finger swipe up, lift, back down
-          tgtR.set(0.32, -0.28 + 0.48 * u, touching ? 0.72 : 0.86);
-          if (touching) screenTex.offset.y -= dt * 0.76;
+          swipe(tt - 0.9, dt);
           T.hx = 0.3; T.eye = 0.8; T.hz = Math.sin(tt * 1.3) * 0.04; T.lean = 0.04;
+        }
+        if (tt >= a.len) begin('idle');
+        break;
+      }
+
+      case 'music': {                             // turn towards itself, scroll, press play, then close its eyes and listen
+        const on = tt > 0.15 && tt < a.len - 0.9;
+        T.tb = on ? 1 : 0;
+        if (on) {
+          T.ry = 0.55; T.hx = 0.28; T.lean = 0.04;
+          if (tt < 4.2) {
+            swipe(tt - 0.9, dt);
+            T.eye = 0.8;
+          } else if (tt < 4.8) {                  // a tap on the play button
+            const p = smooth(clamp((tt - 4.2) / 0.3, 0, 1)) * (1 - smooth(clamp((tt - 4.5) / 0.3, 0, 1)));
+            tgtR.set(0.0, -0.42, 0.9 - p * 0.17);
+            T.eye = 0.8;
+          } else {                                // listening: eyes shut, notes floating, a gentle sway to the beat
+            tgtR.set(0.66, -0.15, 0.42);
+            const b = Math.sin(tt * 3.3);
+            T.eye = 0.15; T.nt = 1;
+            T.rz = b * 0.05; T.hz = Math.sin(tt * 3.3 + 1) * 0.12;
+            T.y += Math.abs(b) * 0.035;
+            T.hl = T.hr = -0.06 * Math.abs(b); T.kl = T.kr = 0.12 * Math.abs(b);
+            screenTex.offset.y -= dt * 0.08;
+          }
         }
         if (tt >= a.len) begin('idle');
         break;
@@ -425,6 +441,13 @@ export function bootRobot({ canvas, onSay, onLost }) {
   const V = THREE.Vector3, QT = THREE.Quaternion;
   const tgtL = new V(-0.5, -0.1, 0.4), tgtR = new V(0.32, -0.1, 0.72);
   const _S = new V(), _d = new V(), _p = new V(), _e = new V(), _u = new V(), _f = new V(), _down = new V(0, -1, 0), _q = new QT();
+  // a finger swipe up the screen, lift, back down; k = seconds since swiping began
+  function swipe(k, dt) {
+    const cyc = (k * 1.7) % 1, touching = k > 0 && cyc < 0.55;
+    const u = k <= 0 ? 0 : touching ? cyc / 0.55 : 1 - (cyc - 0.55) / 0.45;
+    tgtR.set(0.32, -0.28 + 0.48 * u, touching ? 0.73 : 0.9);
+    if (touching) screenTex.offset.y -= dt * 0.76;
+  }
   function ik(arm, side, target) {
     const L1 = 0.52, L2 = 0.46;
     _S.copy(arm.shoulder.position);
@@ -472,15 +495,34 @@ export function bootRobot({ canvas, onSay, onLost }) {
     legL.hip.rotation.x = P.hl; legL.knee.rotation.x = P.kl; legL.ankle.rotation.x = -(P.hl + P.kl) * 0.7;
     legR.hip.rotation.x = P.hr; legR.knee.rotation.x = P.kr; legR.ankle.rotation.x = -(P.hr + P.kr) * 0.7;
 
-    // the tablet: pops up as the arms reach for it
-    if (P.tb > 0.004) {
-      ik(armL, -1, tgtL); ik(armR, 1, tgtR);
+    // the tablet is always in the left hand: carried at the side, or lifted in front of the chest when it is being read
+    const wv = smooth(clamp(P.tb, 0, 1));
+    tgtL.set(lerp(-0.74, -0.6, wv), lerp(-0.3, -0.12, wv) + bob, lerp(0.15, 0.4, wv));          // the hand grips from behind, never inside
+    tablet.position.set(lerp(-0.86, 0, wv), lerp(-0.55, -0.02, wv) + bob, lerp(0.22, 0.5, wv));
+    tablet.rotation.set(-0.12 * wv, -1.05 * (1 - wv), 0.1 * (1 - wv));
+    ik(armL, -1, tgtL);
+    armL.shoulder.quaternion.copy(armL.ikS); armL.elbow.quaternion.copy(armL.ikE);
+    if (P.tb > 0.004) {                         // the right hand joins in to scroll
+      ik(armR, 1, tgtR);
       const w = clamp(P.tb, 0, 1);
-      armL.shoulder.quaternion.slerp(armL.ikS, w); armL.elbow.quaternion.slerp(armL.ikE, w);
       armR.shoulder.quaternion.slerp(armR.ikS, w); armR.elbow.quaternion.slerp(armR.ikE, w);
     }
-    tablet.visible = P.tb > 0.02;
-    tablet.scale.setScalar(Math.max(0.001, smooth(clamp(P.tb, 0, 1))));
+
+    // the screen shows the music player while the song plays, and the page of scrolling content otherwise
+    const wantMusic = P.nt > 0.5 && P.tb > 0.5;
+    if (wantMusic !== showingMusic) { showingMusic = wantMusic; screenMat.map = wantMusic ? musicTex : screenTex; screenMat.needsUpdate = true; }
+    if (showingMusic && mFrame++ % (light ? 4 : 2) === 0) drawMusic(t);
+
+    // music notes drifting up from the headphones while the song plays
+    const nv = clamp(P.nt, 0, 1);
+    for (let i = 0; i < notes.length; i++) {
+      const sp = notes[i];
+      sp.visible = nv > 0.02;
+      if (!sp.visible) continue;
+      const ph = (t * 0.55 + i / notes.length) % 1;
+      sp.position.set((i % 2 ? 0.95 : -0.95) + Math.sin(ph * 7 + i) * 0.18, 1.2 + ph * 1.1, 0.25);
+      sp.material.opacity = nv * Math.sin(ph * Math.PI);
+    }
 
     // blinking (not while the eyes are shut on purpose)
     nextBlink -= dt;
@@ -510,9 +552,7 @@ export function bootRobot({ canvas, onSay, onLost }) {
   canvas.addEventListener('webglcontextlost', onLostCtx);
 
   if (reduce) {
-    pose(0.016); render();                // one still frame; a short wave only on hover (its own small loop)
-    const still = () => { if (disposed) return; let n = 0; const step = () => { if (disposed) return; pose(0.03); render(); if (act.name === 'wave' && n++ < 120) requestAnimationFrame(step); }; step(); };
-    canvas.addEventListener('pointerenter', still);
+    pose(0.016); render();                // one still frame
   } else {
     run();
   }
@@ -524,12 +564,13 @@ export function bootRobot({ canvas, onSay, onLost }) {
     window.removeEventListener('pointermove', onMove);
     window.removeEventListener('resize', resize);
     document.removeEventListener('visibilitychange', onVis);
-    canvas.removeEventListener('pointerenter', onEnter);
-    canvas.removeEventListener('pointerleave', onLeave);
     canvas.removeEventListener('webglcontextlost', onLostCtx);
     geos.forEach((g) => g.dispose());
     [shell, trim, glass, glow, gold, joint, cheekMat, tabMat, screenMat, halo.material].forEach((m) => m.dispose());
     screenTex.dispose();
+    noteTexs.forEach((x) => x.dispose());
+    notes.forEach((n) => n.material.dispose());
+    musicTex.dispose();
     if (scene.environment) scene.environment.dispose();
     if (pmrem) pmrem.dispose();
     renderer.dispose();

@@ -49,6 +49,7 @@ class HomeController extends Controller
             ],
             'clients' => Client::active()->get()->map(fn ($c) => ['name' => $c->name, 'logo' => Media::url($c->logo)])->values(),
             'services' => $serviceData,
+            'stats' => \App\Models\Stat::forHome(), // the hero's four numbers (Admin > Stats)
             'brief' => ['timelines' => ProjectRequest::TIMELINES], // for the brief form on the laptop screen
             'projects' => Inertia::defer(fn () => $this->projects(), 'below'),
             'workOrder' => Inertia::defer(fn () => $this->workOrder(), 'below'),

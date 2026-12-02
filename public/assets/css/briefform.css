@@ -120,3 +120,5 @@
   .bf--screen .bf-foot small{order:0;text-align:left}
   .bf--screen .bf-send{width:auto;margin-left:auto}
 }
+.bf-plan{display:flex;align-items:center;gap:.6rem;margin:0 0 1rem;padding:.7rem .9rem;border-radius:12px;background:#e8f4fa;color:#14516b;font-size:.92rem}
+.bf-plan span{flex:1}.bf-plan button{border:0;background:none;color:#14516b;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}

@@ -327,15 +327,68 @@ class PageController extends Controller
         ]);
     }
 
+    /** Privacy Policy and Terms & Conditions: the text is in resources/js/Pages/Legal.jsx; the contact details come from Site settings. */
+    public function privacy()
+    {
+        return Inertia::render('Legal', [
+            'meta' => $this->meta('Privacy Policy', 'How Reganto IT Solution collects, uses and protects your information.'),
+            'kind' => 'privacy',
+            'updated' => '2 December 2026',
+        ]);
+    }
+
+    public function terms()
+    {
+        return Inertia::render('Legal', [
+            'meta' => $this->meta('Terms & Conditions', 'The terms for using our website and hiring Reganto IT Solution for your project.'),
+            'kind' => 'terms',
+            'updated' => '2 December 2026',
+        ]);
+    }
+
+    /** The Pricing page: every visible category with its visible prices (Admin > Pricing). */
+    public function pricing()
+    {
+        $items = \App\Models\ServiceItem::whereHas('service', fn ($q) => $q->where('is_active', true))->pluck('title', 'id');
+        $groups = \App\Models\PricingGroup::active()->with(['plans' => fn ($q) => $q->where('is_active', true)])->get()
+            ->filter(fn ($g) => $g->plans->isNotEmpty())->values();
+
+        return Inertia::render('Pricing', [
+            'meta' => $this->meta('Pricing', 'Clear prices for websites, design and marketing, or one combo package for all of it. Pick a plan and book it in two minutes.'),
+            'groups' => $groups->map(fn ($g) => [
+                'id' => $g->id,
+                'title' => $g->title,
+                'subtitle' => $g->subtitle,
+                'plans' => $g->plans->map(fn ($p) => [
+                    'id' => $p->id,
+                    'name' => $p->name,
+                    'tagline' => $p->tagline,
+                    'price' => $p->price,
+                    'priceLabel' => $p->priceLabel(),
+                    'note' => $p->price_note,
+                    'badge' => $p->badge,
+                    'featured' => $p->is_featured,
+                    'points' => $p->points ?? [],
+                    'services' => collect($p->service_item_ids ?? [])->map(fn ($id) => $items[$id] ?? null)->filter()->values(),
+                ])->values(),
+            ])->values(),
+        ]);
+    }
+
     public function contact()
     {
         $site = Setting::allSettings();
+        $plan = \App\Models\PricingPlan::active()->with('group')->find((int) request('plan'));
 
         return Inertia::render('Contact', [
             'meta' => $this->meta('Start a Project', 'Tell us what you want to build. Send a project brief, or reach us on WhatsApp, email or phone. We reply within 30 minutes.'),
             'serviceTitles' => $titles = Service::active()->pluck('title'),
             // "Start a project" from a service's pop-up arrives as /contact?service=Development
-            'preselect' => $titles->contains(request('service')) ? [request('service')] : [],
+            'preselect' => $plan
+                ? \App\Models\Service::active()->whereHas('items', fn ($q) => $q->whereIn('id', $plan->service_item_ids ?? []))->pluck('title')->all()
+                : ($titles->contains(request('service')) ? [request('service')] : []),
+            // "Book this package" from the Pricing page arrives as /contact?plan=ID
+            'plan' => $plan && $plan->group?->is_active ? ['id' => $plan->id, 'label' => $plan->requestLabel()] : null,
             'budgets' => ProjectRequest::BUDGETS,
             'timelines' => ProjectRequest::TIMELINES,
             'sent' => (bool) session('brief_sent'),

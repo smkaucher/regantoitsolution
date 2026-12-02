@@ -33,7 +33,7 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            'serve' => false, // off: Laravel's own /storage/{path} route would clash with the one in routes/web.php
             'throw' => false,
             'report' => false,
         ],
@@ -43,6 +43,11 @@ return [
             'root' => storage_path('app/public'),
             'url' => rtrim(env('APP_URL', 'http://localhost'), '/').'/storage',
             'visibility' => 'public',
+            // Readable by the web server whichever user PHP runs as (a new upload must never be 0600).
+            'permissions' => [
+                'file' => ['public' => 0644, 'private' => 0600],
+                'dir' => ['public' => 0755, 'private' => 0700],
+            ],
             'throw' => false,
             'report' => false,
         ],

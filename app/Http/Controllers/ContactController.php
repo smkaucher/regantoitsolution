@@ -40,6 +40,7 @@ class ContactController extends Controller
             'budget' => ['nullable', Rule::in(ProjectRequest::BUDGETS)],
             'timeline' => ['nullable', Rule::in(ProjectRequest::TIMELINES)],
             'message' => ['nullable', 'string', 'max:3000'],
+            'plan_id' => ['nullable', 'integer'],
         ], [
             'name.required' => 'Please enter your name.',
             'phone.required' => 'Please enter your phone number.',
@@ -47,7 +48,10 @@ class ContactController extends Controller
             'phone.regex' => 'Enter an 11-digit Bangladeshi mobile number, like 01712345678.',
         ]);
 
-        ProjectRequest::create($data + ['status' => 'new', 'ip' => $request->ip()]);
+        $plan = isset($data['plan_id']) ? \App\Models\PricingPlan::with('group')->find($data['plan_id']) : null;
+        unset($data['plan_id']);
+
+        ProjectRequest::create($data + ['package' => $plan?->requestLabel(), 'status' => 'new', 'ip' => $request->ip()]);
 
         // the home page laptop sends the brief with fetch and stays on the page
         return $request->expectsJson() ? response()->json(['ok' => true]) : redirect()->to(route('contact') . '#brief')->with('brief_sent', true);

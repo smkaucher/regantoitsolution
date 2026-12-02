@@ -81,7 +81,7 @@
         </button>
         @php
             // number, suffix, decimals, label
-            $stats = [[80, '+', 0, 'Projects Delivered'], [40, '+', 0, 'Happy Clients'], [4.9, '★', 1, 'Client Rating'], [24, '/7', 0, 'Digital Support']];
+            $stats = \App\Models\Stat::forHome();
         @endphp
         <div class="hero-stats" data-a="up" style="--d:.9s">
             @foreach($stats as [$value, $suffix, $decimals, $label])

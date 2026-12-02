@@ -90,8 +90,7 @@ function Navbar({ site, navServices, locale, path }) {
                     {navServices.map((s) => (
                         <a key={s.slug} className={'rg-lk' + on(path.startsWith('/services/' + s.slug))} href={url('/services/' + s.slug)}>{s.title}</a>
                     ))}
-                    <a className={'rg-lk rg-lk--blue' + on(path === '/about')} href={url('/about')}>About Us</a>
-                    <a className={'rg-lk rg-lk--blue' + on(path === '/team')} href={url('/team')}>Team</a>
+                    <a className={'rg-lk rg-lk--blue' + on(path === '/pricing')} href={url('/pricing')}>Pricing</a>
                 </nav>
                 <div className="rg-act">
                     {/* a full page load: the language is chosen on the server */}
@@ -179,6 +178,8 @@ function Footer({ site, navServices, year }) {
                         <a href={url('/')}>Home</a>
                         <a href={url('/projects')}>Projects</a>
                         <a href={url('/about')}>About</a>
+                        <a href={url('/team')}>Team</a>
+                        <a href={url('/pricing')}>Pricing</a>
                         <a href={url('/contact')}>Book a service</a>
                     </nav>
                     <nav aria-label="Services">
@@ -187,12 +188,12 @@ function Footer({ site, navServices, year }) {
                     </nav>
                     <div>
                         <h4>Find us</h4>
-                        <a href={'mailto:' + (site.email || '')}>{site.email || ''}</a>
-                        <a href={'tel:' + tel}>{site.phone || ''}</a>
-                        <a href={site.map_url} target="_blank" rel="noreferrer">{site.address || site.address_fallback}</a>
+                        <a href={'mailto:' + (site.email || '')}><small className="ft-lbl">Email</small>{site.email || ''}</a>
+                        <a href={'tel:' + tel}><small className="ft-lbl">Contact number</small>{site.phone || ''}</a>
+                        <a href={site.map_url} target="_blank" rel="noreferrer"><small className="ft-lbl">Address</small>{site.address || site.address_fallback}</a>
                     </div>
                 </div>
-                <div className="ft-bar"><small>{'© ' + year + ' ' + (site.footer_text || 'Reganto IT Solution. All Rights Reserved.')}</small><a href={url('/contact')}>Contact</a></div>
+                <div className="ft-bar"><div className="ft-copy"><small>{'© ' + year + ' ' + (site.footer_text || 'Reganto IT Solution. All Rights Reserved.')}</small><a href={url('/privacy-policy')}>Privacy Policy</a><a href={url('/terms-and-conditions')}>Terms &amp; Conditions</a></div><span className="ft-bar-links"><a href={url('/contact')}>Contact</a><a href={url('/team')}>Team</a></span></div>
             </div>
         </footer>
     );

@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { transform } from 'lightningcss';
 
-const FILES = ['site', 'blade', 'home2', 'svpop', 'pagehero', 'svitem', 'briefform', 'buttons', 'faq', 'footer'];
+const FILES = ['site', 'blade', 'home2', 'svpop', 'pagehero', 'svitem', 'briefform', 'buttons', 'faq', 'footer', 'pricing', 'legal'];
 const dir = 'public/assets/css/';
 
 let code = '';

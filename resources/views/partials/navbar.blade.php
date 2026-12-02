@@ -13,8 +13,7 @@
             @foreach($navServices as $s)
                 <a class="rg-lk {{ request()->is('services/' . $s->slug . '*') ? 'on' : '' }}" href="{{ url('/services/' . $s->slug) }}">{{ $s->title }}</a>
             @endforeach
-            <a class="rg-lk rg-lk--blue {{ request()->is('about') ? 'on' : '' }}" href="{{ url('/about') }}">About Us</a>
-            <a class="rg-lk rg-lk--blue {{ request()->is('team') ? 'on' : '' }}" href="{{ url('/team') }}">Team</a>
+            <a class="rg-lk rg-lk--blue {{ request()->is('pricing') ? 'on' : '' }}" href="{{ url('/pricing') }}">Pricing</a>
         </nav>
 
         <div class="rg-act">

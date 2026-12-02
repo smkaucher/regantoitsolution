@@ -3,9 +3,10 @@
 import Icon from '../../Components/Icon';
 import { Art, ICONS, kindOf } from './serviceArt';
 
-const STATS = [[80, '+', 0, 'Projects Delivered'], [40, '+', 0, 'Happy Clients'], [4.9, '★', 1, 'Client Rating'], [24, '/7', 0, 'Digital Support']];
+const DEFAULT_STATS = [[80, '+', 0, 'Projects Delivered'], [40, '+', 0, 'Happy Clients'], [4.9, '★', 1, 'Client Rating'], [24, '/7', 0, 'Digital Support']];
 
-export default function Hero({ site, year, heroServices }) {
+export default function Hero({ site, year, heroServices, stats }) {
+    const STATS = stats && stats.length ? stats : DEFAULT_STATS; // [value, suffix, decimals, label] from Admin > Stats
     return (
         <section className="h2-hero" data-h2-hero>
             <div className="h2-bg" aria-hidden="true"><i className="h2-sweep"></i></div>
@@ -23,7 +24,7 @@ export default function Hero({ site, year, heroServices }) {
                 </div>
                 <div className="h2-stats" data-replay>
                     {STATS.map(([value, suffix, decimals, label]) => (
-                        <div key={label}><strong><span data-count={value} data-suffix={suffix} data-decimals={decimals}>0</span></strong><small>{label}</small></div>
+                        <div key={label + value}><strong><span data-count={value} data-suffix={suffix} data-decimals={decimals}>0</span></strong><small>{label}</small></div>
                     ))}
                 </div>
             </div>

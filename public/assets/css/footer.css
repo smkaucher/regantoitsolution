@@ -46,6 +46,7 @@
 .ft-cols nav a:hover,.ft-cols>div:not(.ft-brand) a:hover{color:#fff;transform:translateX(3px)}
 .ft-bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:1rem;padding-top:1.2rem;border-top:1px solid var(--ft-line);font-size:.8rem;color:var(--ft-dim)}
 .ft-bar a:hover{color:#fff}
+.ft-bar-links{display:inline-flex;gap:1.4rem;align-items:center}
 .ft a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 @media (max-width:900px){
@@ -59,3 +60,7 @@
 }
 @media (max-width:520px){.ft-cols{grid-template-columns:1fr}.ft-btn{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.ft-video{display:none}.ft-btn,.ft-talk>a,.ft-soc a{transition:none}}
+.ft-lbl{display:block;margin-bottom:.15rem;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6cc3e6}
+.ft-copy{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.4rem}
+.ft-copy a{position:relative}
+.ft-copy a::before{content:"";position:absolute;left:-.75rem;top:50%;width:3px;height:3px;margin-top:-1.5px;border-radius:50%;background:currentColor;opacity:.5}

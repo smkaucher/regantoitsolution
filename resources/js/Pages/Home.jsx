@@ -21,7 +21,7 @@ function Part({ id, children, inits }) {
     return <div id={id} data-h2-part={id} ref={ref}>{children}</div>;
 }
 
-export default function Home({ clients, services, projects, workOrder, testimonials, faqs, brief }) {
+export default function Home({ clients, services, stats, projects, workOrder, testimonials, faqs, brief }) {
     const { props } = usePage();
     const { site = {}, year } = props;
     const top = useRef(null), home = useRef(null);
@@ -40,7 +40,7 @@ export default function Home({ clients, services, projects, workOrder, testimoni
         <>
             <Seo />
             <div className="h2" data-h2 ref={top}>
-                <Hero site={site} year={year} heroServices={heroServices} />
+                <Hero site={site} year={year} heroServices={heroServices} stats={stats} />
                 <Logos clients={clients} />
                 <div id="h2-services" data-h2-part="services"><Services services={services} /></div>
 

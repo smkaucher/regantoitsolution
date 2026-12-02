@@ -51,6 +51,8 @@
         <link rel="stylesheet" href="{{ $css('buttons.css') }}">
         <link rel="stylesheet" href="{{ $css('faq.css') }}">
         <link rel="stylesheet" href="{{ $css('footer.css') }}">
+        <link rel="stylesheet" href="{{ $css('pricing.css') }}">
+        <link rel="stylesheet" href="{{ $css('legal.css') }}">
     @endif
     @php
         // Texts the scripts show (the same list as layouts/app.blade.php), plus, for a Bangla visitor, the whole

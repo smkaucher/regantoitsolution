@@ -12,7 +12,7 @@
 @section('content')
 @php
     $pad = fn ($i) => str_pad($i, 2, '0', STR_PAD_LEFT);
-    $stats = [[80, '+', 0, 'Projects Delivered'], [40, '+', 0, 'Happy Clients'], [4.9, '★', 1, 'Client Rating'], [24, '/7', 0, 'Digital Support']];
+    $stats = \App\Models\Stat::forHome();
     // Icon and small picture per service (matched on the slug; anything else gets the chart)
     $kind = function ($slug) {
         foreach (['develop' => 'code', 'design' => 'design', 'brand' => 'design', 'market' => 'chart', 'secur' => 'shield', 'social' => 'social'] as $needle => $k) {

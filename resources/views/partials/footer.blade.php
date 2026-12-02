@@ -47,6 +47,8 @@
             <a href="{{ url('/') }}">Home</a>
             <a href="{{ url('/projects') }}">Projects</a>
             <a href="{{ url('/about') }}">About</a>
+            <a href="{{ url('/team') }}">Team</a>
+            <a href="{{ url('/pricing') }}">Pricing</a>
         </div>
         <div>
             <h4>Services</h4>
@@ -55,10 +57,10 @@
         <div>
             <h4>Others</h4>
             <a href="{{ url('/contact') }}">Book a Service</a>
-            <a href="mailto:{{ $site['email'] ?? '' }}">{{ $site['email'] ?? '' }}</a>
-            <a href="tel:{{ $tel }}">{{ $site['phone'] ?? '' }}</a>
-            <a href="{{ config('site.map_url') }}" target="_blank" rel="noreferrer">{{ $site['address'] ?: config('site.address') }}</a>
+            <a href="mailto:{{ $site['email'] ?? '' }}"><small class="ft-lbl">Email</small>{{ $site['email'] ?? '' }}</a>
+            <a href="tel:{{ $tel }}"><small class="ft-lbl">Contact number</small>{{ $site['phone'] ?? '' }}</a>
+            <a href="{{ config('site.map_url') }}" target="_blank" rel="noreferrer"><small class="ft-lbl">Address</small>{{ $site['address'] ?: config('site.address') }}</a>
         </div>
     </div>
-    <div class="closing-bar"><small>© {{ date('Y') }} {{ $site['footer_text'] ?? 'Reganto IT Solution. All Rights Reserved.' }}</small><a href="{{ url('/contact') }}">Contact</a></div>
+    <div class="closing-bar"><div class="ft-copy"><small>© {{ date('Y') }} {{ $site['footer_text'] ?? 'Reganto IT Solution. All Rights Reserved.' }}</small><a href="{{ url('/privacy-policy') }}">Privacy Policy</a><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></div><span class="ft-bar-links"><a href="{{ url('/contact') }}">Contact</a><a href="{{ url('/team') }}">Team</a></span></div>
 </footer>

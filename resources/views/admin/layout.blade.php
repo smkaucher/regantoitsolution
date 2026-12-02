@@ -15,6 +15,7 @@
         ['Project requests', 'admin.requests.*', 'requests'],
         ['Site settings', 'admin.settings', 'settings'],
         ['Services', 'admin.services.*', 'services'],
+        ['Pricing', 'admin.pricing.*', 'pricing'],
         ['Projects', 'admin.projects.*', 'projects'],
         ['Team', 'admin.team.*', 'team'],
     ];

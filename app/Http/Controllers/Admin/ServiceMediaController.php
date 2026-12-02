@@ -84,6 +84,7 @@ class ServiceMediaController extends Controller
 
     private function own(Service $service, ServiceItem $item, ?ServiceItemMedia $media = null): void
     {
-        abort_unless($item->service_id === $service->id && (!$media || $media->service_item_id === $item->id), 404);
+        // (int) on both sides: some servers' MySQL driver returns foreign keys as strings ("7"), which `===` would refuse.
+        abort_unless((int) $item->service_id === (int) $service->id && (!$media || (int) $media->service_item_id === (int) $item->id), 404);
     }
 }

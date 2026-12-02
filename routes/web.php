@@ -14,6 +14,9 @@ Route::middleware(\App\Http\Middleware\HandleInertiaRequests::class)->group(func
     Route::get('/projects', [PageController::class, 'projects'])->name('projects');
     Route::get('/projects/{slug}', [PageController::class, 'project'])->name('projects.show');
     Route::get('/team', [PageController::class, 'team'])->name('team');
+    Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
+    Route::get('/privacy-policy', [PageController::class, 'privacy'])->name('privacy');
+    Route::get('/terms-and-conditions', [PageController::class, 'terms'])->name('terms');
     Route::get('/contact', [PageController::class, 'contact'])->name('contact');
     Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 });
@@ -73,6 +76,21 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::put('people/{member}', 'updateMember')->name('members.update');
             Route::patch('people/{member}/toggle', 'toggleMember')->name('members.toggle');
             Route::delete('people/{member}', 'destroyMember')->name('members.destroy');
+        });
+        Route::prefix('pricing')->name('pricing.')->controller(\App\Http\Controllers\Admin\PricingController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('categories/create', 'createGroup')->name('groups.create');
+            Route::post('categories', 'storeGroup')->name('groups.store');
+            Route::get('categories/{group}/edit', 'editGroup')->name('groups.edit');
+            Route::put('categories/{group}', 'updateGroup')->name('groups.update');
+            Route::patch('categories/{group}/toggle', 'toggleGroup')->name('groups.toggle');
+            Route::delete('categories/{group}', 'destroyGroup')->name('groups.destroy');
+            Route::get('plans/create', 'createPlan')->name('plans.create');
+            Route::post('plans', 'storePlan')->name('plans.store');
+            Route::get('plans/{plan}/edit', 'editPlan')->name('plans.edit');
+            Route::put('plans/{plan}', 'updatePlan')->name('plans.update');
+            Route::patch('plans/{plan}/toggle', 'togglePlan')->name('plans.toggle');
+            Route::delete('plans/{plan}', 'destroyPlan')->name('plans.destroy');
         });
         Route::patch('projects/{project}/toggle', [\App\Http\Controllers\Admin\ProjectController::class, 'toggle'])->name('projects.toggle');
         Route::resource('projects', \App\Http\Controllers\Admin\ProjectController::class)->except('show');

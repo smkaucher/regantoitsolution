@@ -21,10 +21,10 @@ export function tidyPhone(v) {
 const tr = (s) => (window.t ? window.t(s) : s);
 
 /* ---------- The Contact page form ---------- */
-export function BriefForm({ serviceTitles, preselect, timelines, sent, inline = false }) {
+export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = null, inline = false }) {
     const { site = {} } = usePage().props;
     const tel = (site.phone || '').replace(/[^\d+]/g, '');
-    const form = useForm({ website: '', name: '', phone: '', email: '', company: '', services: preselect || [], timeline: timelines[0], message: '' });
+    const form = useForm({ website: '', name: '', phone: '', email: '', company: '', services: preselect || [], timeline: timelines[0], message: '', plan_id: plan ? plan.id : '' });
     const errors = form.errors;
     const d = form.data;
     const [phoneHint, setPhoneHint] = useState(false);
@@ -103,6 +103,10 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, inline = 
             <div className="ct-hp" aria-hidden="true" hidden><label>Website <input type="text" name="website" tabIndex="-1" autoComplete="off" value={d.website} onChange={(e) => form.setData('website', e.target.value)} /></label></div>
 
             <div className="bf-body">
+            {d.plan_id && plan ? (
+                <p className="bf-plan"><Icon name="check" size="14" /><span>Package: <b>{plan.label}</b></span>
+                    <button type="button" onClick={() => form.setData('plan_id', '')}>Remove</button></p>
+            ) : null}
             {hasErrors || netErr ? <p className="bf-alert" role="alert">{netErr || 'Please check the highlighted fields.'}</p> : null}
 
             <div className="bf-grid">

@@ -56,6 +56,9 @@
                     @endforelse
                 </dd>
             </div>
+            @if($item->package)
+            <div class="rq-need"><dt>Package chosen</dt><dd><span class="rq-chip">{{ $item->package }}</span></dd></div>
+            @endif
             <div><dt>Budget</dt><dd>{!! $item->budget ? e($item->budget) : '<span class="rq-none">Not picked</span>' !!}</dd></div>
             <div><dt>Timeline</dt><dd>{!! $item->timeline ? e($item->timeline) : '<span class="rq-none">Not picked</span>' !!}</dd></div>
         </dl>

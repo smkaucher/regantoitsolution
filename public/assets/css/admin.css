@@ -291,3 +291,13 @@ a.ad-stat{display:block;color:inherit}a.ad-stat:hover{box-shadow:0 4px 14px rgba
 .ad-brand{display:flex;flex-direction:column;align-items:flex-start;gap:.35rem}
 .ad-brand img{display:block;height:2rem;width:auto;filter:brightness(0) invert(1)}
 .ad-logo{display:block;height:2.6rem;width:auto;margin:0 auto 1rem}
+
+/* Admin > Pricing */
+.pr-group{margin-bottom:1.4rem}
+.pr-ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.8rem}
+.pr-ghead h2{margin:0 0 .15rem}
+.pr-ghead .ad-actions{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap}
+.pr-pick{border:1px solid #e3eaf0;border-radius:12px;padding:.7rem 1rem 1rem;margin:0 0 .9rem}
+.pr-pick legend{font-weight:700;padding:0 .4rem;color:#2f668a}
+.pr-pick .ad-check{display:inline-flex;margin:.3rem 1.2rem .2rem 0}
+select{width:100%;padding:.55rem .7rem;border:1px solid #cfd9e1;border-radius:8px;font:inherit;background:#fff}

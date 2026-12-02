@@ -10,7 +10,7 @@ class SeoController extends Controller
     public function sitemap()
     {
         $urls = [];
-        foreach (['/', '/about', '/services', '/projects', '/team', '/contact'] as $path) {
+        foreach (['/', '/about', '/services', '/projects', '/team', '/pricing', '/privacy-policy', '/terms-and-conditions', '/contact'] as $path) {
             $urls[] = [url($path), null];
         }
         foreach (Service::active()->with('items:id,service_id,slug,updated_at')->get(['id', 'slug', 'updated_at']) as $s) {

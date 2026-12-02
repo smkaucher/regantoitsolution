@@ -22,7 +22,7 @@ function DhakaClock() {
     return <b className="ct-clock">{now}</b>;
 }
 
-export default function Contact({ serviceTitles, preselect, timelines, sent, address, mapQuery }) {
+export default function Contact({ serviceTitles, preselect, timelines, sent, plan, address, mapQuery }) {
     usePageBehaviors([initAnimations]);
     const site = usePage().props.site || {};
     const mail = site.email || null;
@@ -45,7 +45,7 @@ export default function Contact({ serviceTitles, preselect, timelines, sent, add
                 cta={<a className="hm-btn" href="#brief">Send the brief <span><Icon name="arrow-right" size="14" /></span></a>} />
 
             <section className="block hm ph-sec ct2" id="brief" data-replay data-threshold="0.05">
-                <BriefForm serviceTitles={serviceTitles} preselect={preselect} timelines={timelines} sent={sent} />
+                <BriefForm serviceTitles={serviceTitles} preselect={preselect} timelines={timelines} sent={sent} plan={plan} />
 
                 {/* For people who would rather talk: the same ticket as on the service pages */}
                 <aside className="svx-book ct-ticket">
