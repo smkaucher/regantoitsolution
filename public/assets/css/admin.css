@@ -74,6 +74,7 @@ small{font-weight:600;color:#4b8fb0}
 .ad-btn.ghost:hover{background:#d8e8f2}
 .ad-actions{display:flex;gap:1rem;align-items:center;justify-content:flex-end}
 .ad-actions a{color:#2f668a;font-weight:600}
+.ad-actions a.ad-btn{color:#fff}.ad-actions a.ad-btn.ghost{color:#2f668a}
 .ad-link-danger{background:none;border:0;color:#b3261e;font-weight:600;cursor:pointer;padding:0}
 .ad-table form{display:inline}
 .ad-table button.ad-badge{border:0;cursor:pointer}
