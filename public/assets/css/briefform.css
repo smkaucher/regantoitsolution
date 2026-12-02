@@ -139,3 +139,9 @@
 .bf-pkg-pts li{display:flex;align-items:flex-start;gap:.4rem;color:#3a5062;font-size:.8rem;line-height:1.4}
 .bf-pkg-pts svg{flex:none;margin-top:.2rem;color:var(--bf-teal)}
 @media (max-width:640px){.bf-pkg-pts{grid-template-columns:1fr}.bf-pkg-top{flex-wrap:wrap}.bf-pkg-price{justify-items:start;text-align:left;width:100%}}
+
+/* Package booked (pop-up): a still tick, and Instant call + Done as proper buttons */
+.bf-done--pk .bf-done-ico,.bf-done--pk .bf-done-ico svg,.bf-done--pk h2,.bf-done--pk p,.bf-done--pk .bf-done-steps,.bf-done--pk .bf-done-acts{animation:none}
+.bf-done--pk .bf-done-ico i{display:none}
+.bf-done-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:.4rem}
+.bf-done-acts .bf-call,.bf-done-acts .bf-send{margin-left:0;min-width:9rem;justify-content:center}

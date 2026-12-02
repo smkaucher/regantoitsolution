@@ -79,7 +79,7 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
 
     if (sent || okInline) {
         return (
-            <div className={'bf bf-done' + (inline ? ' bf--screen' : '')} role="status">
+            <div className={'bf bf-done' + (inline ? ' bf--screen' : '') + (book ? ' bf-done--pk' : '')} role="status">
                 <span className="bf-done-ico" aria-hidden="true"><i></i><i></i><Icon name="check" size={inline ? 24 : 34} /></span>
                 <h2>{book ? 'Package booked' : 'Brief received'}</h2>
                 <p>{book ? <>Thank you! We have your request for <b>{book.name}</b>. We'll call you on the number you gave us within 30 minutes during working hours.</> : "Thank you! We'll call you on the number you gave us within 30 minutes during working hours."}</p>
@@ -88,7 +88,12 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
                     <li><b>2</b><span>A free 15-minute call</span></li>
                     <li><b>3</b><span>A clear quote</span></li>
                 </ol>
-                {book ? <button type="button" className="hm-btn" onClick={onClose}>Done</button> : inline ? null : <a className="hm-btn" href="/">Back to home <span><Icon name="arrow-right" size="14" /></span></a>}
+                {book ? (
+                    <div className="bf-done-acts">
+                        {tel ? <a className="bf-call" href={'tel:' + tel}><Icon name="phone" size="15" /> Instant call</a> : null}
+                        <button type="button" className="bf-send" onClick={onClose}>Done</button>
+                    </div>
+                ) : inline ? null : <a className="hm-btn" href="/">Back to home <span><Icon name="arrow-right" size="14" /></span></a>}
             </div>
         );
     }
