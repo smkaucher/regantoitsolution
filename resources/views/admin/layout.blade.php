@@ -9,38 +9,65 @@
     <link rel="stylesheet" href="{{ asset('assets/css/admin.css') }}?v={{ filemtime(public_path('assets/css/admin.css')) }}">
 </head>
 <body class="ad">
+<input type="checkbox" id="adMenu" class="ad-menu-chk" aria-hidden="true" tabindex="-1">
+<label class="ad-scrim" for="adMenu" aria-hidden="true"></label>
 @php
     $nav = [
-        ['Dashboard', 'admin.dashboard', 'admin'],
-        ['Project requests', 'admin.requests.*', 'requests'],
-        ['Site settings', 'admin.settings', 'settings'],
-        ['Services', 'admin.services.*', 'services'],
-        ['Pricing', 'admin.pricing.*', 'pricing'],
-        ['Legal pages', 'admin.legal.*', 'legal'],
-        ['Projects', 'admin.projects.*', 'projects'],
-        ['Team', 'admin.team.*', 'team'],
+        ['Dashboard', 'admin.dashboard', 'admin', 'home'],
+        ['Project requests', 'admin.requests.*', 'requests', 'inbox'],
+        ['Site settings', 'admin.settings', 'settings', 'cog'],
+        ['Services', 'admin.services.*', 'services', 'grid'],
+        ['Pricing', 'admin.pricing.*', 'pricing', 'tag'],
+        ['Legal pages', 'admin.legal.*', 'legal', 'doc'],
+        ['Projects', 'admin.projects.*', 'projects', 'folder'],
+        ['Team', 'admin.team.*', 'team', 'users'],
     ];
+    // Small line icons for the sidebar (24x24, drawn with the current text colour).
+    $ico = [
+        'home' => '<path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/>',
+        'inbox' => '<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/>',
+        'cog' => '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+        'grid' => '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+        'tag' => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+        'doc' => '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
+        'folder' => '<path d="M3 6.5h6l2 2.5h10V19H3z"/>',
+        'users' => '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c.4-3.4 3-5.5 6-5.5s5.6 2.1 6 5.5M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.7.7 2.8 2.3 3 4.7"/>',
+        'star' => '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9 6.8 19.7l1-5.9-4.3-4.1 5.9-.8z"/>',
+        'page' => '<path d="M4 5h16v14H4zM4 9h16M8 13h5"/>',
+        'out' => '<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>',
+        'eye' => '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>',
+        'user' => '<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.5-3.6 3.4-6 7-6s6.5 2.4 7 6"/>',
+    ];
+    $svg = fn ($k) => '<svg class="ad-ico" viewBox="0 0 24 24" aria-hidden="true">' . ($ico[$k] ?? $ico['page']) . '</svg>';
+    $initials = collect(preg_split('/\s+/', trim(auth()->user()->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
 @endphp
 <aside class="ad-side">
     <a class="ad-brand" href="{{ route('admin.dashboard') }}"><img src="{{ asset('assets/img/logo.svg') }}" alt="Reganto IT Solution" width="1232" height="232"><small>Admin</small></a>
     <nav>
-        @foreach($nav as [$label, $route, $match])
-            <a href="{{ route(str_ends_with($route, '.*') ? str_replace('.*', '.index', $route) : $route) }}" class="{{ request()->routeIs($route) ? 'on' : '' }}">{{ $label }}@if($match === 'requests' && ($newReq = \App\Models\ProjectRequest::where('status', 'new')->count())) <span class="ad-badge">{{ $newReq }}</span>@endif</a>
+        @foreach($nav as [$label, $route, $match, $icon])
+            <a href="{{ route(str_ends_with($route, '.*') ? str_replace('.*', '.index', $route) : $route) }}" class="{{ request()->routeIs($route) ? 'on' : '' }}">{!! $svg($icon) !!}<span class="ad-nl">{{ $label }}</span>@if($match === 'requests' && ($newReq = \App\Models\ProjectRequest::where('status', 'new')->count())) <span class="ad-badge">{{ $newReq }}</span>@endif</a>
         @endforeach
         <span class="ad-group">Home page content</span>
         @foreach(\App\Support\ContentTypes::all() as $key => $c)
-            <a href="{{ route('admin.content.index', $key) }}" class="{{ request()->route('type') === $key ? 'on' : '' }}">{{ $c['label'] }}@if($key === 'testimonials' && ($waitingReviews = \App\Models\Testimonial::waiting()->count())) <span class="ad-badge">{{ $waitingReviews }}</span>@endif</a>
+            <a href="{{ route('admin.content.index', $key) }}" class="{{ request()->route('type') === $key ? 'on' : '' }}">{!! $svg('page') !!}<span class="ad-nl">{{ $c['label'] }}</span>@if($key === 'testimonials' && ($waitingReviews = \App\Models\Testimonial::waiting()->count())) <span class="ad-badge">{{ $waitingReviews }}</span>@endif</a>
         @endforeach
     </nav>
     <div class="ad-foot">
-        <a href="{{ route('admin.profile') }}" class="{{ request()->routeIs('admin.profile') ? 'on' : '' }}">Profile</a>
-        <a href="{{ url('/') }}" target="_blank" rel="noreferrer">View site ↗</a>
-        <form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit">Log out</button></form>
+        <a href="{{ route('admin.profile') }}" class="{{ request()->routeIs('admin.profile') ? 'on' : '' }}">{!! $svg('user') !!}Profile</a>
+        <a href="{{ url('/') }}" target="_blank" rel="noreferrer">{!! $svg('eye') !!}View site ↗</a>
+        <form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit">{!! $svg('out') !!}Log out</button></form>
     </div>
 </aside>
 <main class="ad-main">
-    <header class="ad-top"><h1>@yield('title', 'Dashboard')</h1><a class="ad-me" href="{{ route('admin.profile') }}" title="Change your name, email or password">{{ auth()->user()->name }}</a></header>
-    @if(session('ok'))<div class="ad-ok">{{ session('ok') }}</div>@endif
+    <header class="ad-top">
+        <label class="ad-burger" for="adMenu" title="Menu"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sr-only">Menu</span></label>
+        <h1>@yield('title', 'Dashboard')</h1>
+        <div class="ad-top-r">
+            <span class="ad-date">{{ now('Asia/Dhaka')->format('D, j M Y') }}</span>
+            <a class="ad-me" href="{{ route('admin.profile') }}" title="Change your name, email or password"><i>{{ $initials }}</i><span>{{ auth()->user()->name }}</span></a>
+        </div>
+    </header>
+    @if(session('ok'))<div class="ad-ok" role="status"><span>{{ session('ok') }}</span><button type="button" class="ad-x" aria-label="Dismiss" onclick="this.parentNode.remove()">×</button></div>@endif
     @if(in_array(session('expired'), ['saved_nothing', 'restored'], true))
         <div class="ad-err">The session had timed out, so that save didn't go through. What you typed is back in the form below: check it and save again. Photos have to be picked again.</div>
     @endif
@@ -65,6 +92,9 @@
 </dialog>
 <script>
 // Keep the session alive while an admin page is open, so a long edit doesn't time out before it is saved.
+document.querySelectorAll('.ad-side a').forEach(function (a) { a.addEventListener('click', function () { var c = document.getElementById('adMenu'); if (c) c.checked = false; }); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var c = document.getElementById('adMenu'); if (c) c.checked = false; } });
+(function () { var ok = document.querySelector('.ad-ok'); if (ok) setTimeout(function () { ok.classList.add('gone'); setTimeout(function () { ok.remove(); }, 400); }, 6000); })();
 setInterval(function () { fetch('{{ route('admin.ping') }}', { credentials: 'same-origin', cache: 'no-store' }).catch(function () {}); }, 10 * 60 * 1000);
 (function () {
   var dlg = document.getElementById('adConfirm');
