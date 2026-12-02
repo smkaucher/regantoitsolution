@@ -376,6 +376,7 @@ class PageController extends Controller
 
         return Inertia::render('Pricing', [
             'meta' => $this->meta('Pricing', 'Clear prices for websites, design and marketing, or one combo package for all of it. Pick a plan and book it in two minutes.'),
+            'timelines' => \App\Models\ProjectRequest::TIMELINES,
             'groups' => $groups->map(fn ($g) => [
                 'id' => $g->id,
                 'title' => $g->title,
@@ -391,6 +392,8 @@ class PageController extends Controller
                     'featured' => $p->is_featured,
                     'points' => $p->points ?? [],
                     'services' => collect($p->service_item_ids ?? [])->map(fn ($id) => $items[$id] ?? null)->filter()->values(),
+                    // the service categories of those items: what the brief form records under "What do you need?"
+                    'categories' => \App\Models\Service::active()->whereHas('items', fn ($q) => $q->whereIn('id', $p->service_item_ids ?? []))->pluck('title')->values(),
                 ])->values(),
             ])->values(),
         ]);

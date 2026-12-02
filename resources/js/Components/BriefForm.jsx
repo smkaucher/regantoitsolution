@@ -21,10 +21,12 @@ export function tidyPhone(v) {
 const tr = (s) => (window.t ? window.t(s) : s);
 
 /* ---------- The Contact page form ---------- */
-export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = null, inline = false }) {
+export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = null, inline = false, book = null, onClose = null }) {
     const { site = {} } = usePage().props;
     const tel = (site.phone || '').replace(/[^\d+]/g, '');
-    const form = useForm({ website: '', name: '', phone: '', email: '', company: '', services: preselect || [], timeline: timelines[0], message: '', plan_id: plan ? plan.id : '' });
+    const form = useForm({ website: '', name: '', phone: '', email: '', company: '', services: book ? book.categories : (preselect || []), timeline: timelines[0], message: '', plan_id: book ? book.id : (plan ? plan.id : '') });
+    // in the Book this package pop-up the brief is sent with fetch too, so the visitor stays on the Pricing page
+    const ajax = inline || !!book;
     const errors = form.errors;
     const d = form.data;
     const [phoneHint, setPhoneHint] = useState(false);
@@ -45,7 +47,7 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
         let good = checkPhone(d.phone, true);
         if (!d.name.trim()) { setNameBad(true); good = false; }
         if (!good) { (d.name.trim() ? phoneRef : nameRef).current.focus(); return; }
-        if (inline) { sendInline(); return; }
+        if (ajax) { sendInline(); return; }
         form.post('/contact', { preserveScroll: true });
     };
     // on the laptop screen: fetch, so the home page stays where it is
@@ -79,14 +81,14 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
         return (
             <div className={'bf bf-done' + (inline ? ' bf--screen' : '')} role="status">
                 <span className="bf-done-ico" aria-hidden="true"><i></i><i></i><Icon name="check" size={inline ? 24 : 34} /></span>
-                <h2>Brief received</h2>
-                <p>Thank you! We'll call you on the number you gave us within 30 minutes during working hours.</p>
+                <h2>{book ? 'Package booked' : 'Brief received'}</h2>
+                <p>{book ? <>Thank you! We have your request for <b>{book.name}</b>. We'll call you on the number you gave us within 30 minutes during working hours.</> : "Thank you! We'll call you on the number you gave us within 30 minutes during working hours."}</p>
                 <ol className="bf-done-steps">
                     <li><b>1</b><span>We read your brief</span></li>
                     <li><b>2</b><span>A free 15-minute call</span></li>
                     <li><b>3</b><span>A clear quote</span></li>
                 </ol>
-                {inline ? null : <a className="hm-btn" href="/">Back to home <span><Icon name="arrow-right" size="14" /></span></a>}
+                {book ? <button type="button" className="hm-btn" onClick={onClose}>Done</button> : inline ? null : <a className="hm-btn" href="/">Back to home <span><Icon name="arrow-right" size="14" /></span></a>}
             </div>
         );
     }
@@ -94,7 +96,9 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
     return (
         <form className={'bf' + (inline ? ' bf--screen' : '')} method="POST" action="/contact" noValidate onSubmit={submit}>
             <header className="bf-head">
-                <div><h2>Tell us about your project</h2><p>Two minutes. We read every brief ourselves.</p></div>
+                {book
+                    ? <div><h2 id="pkTitle">Book this package</h2><p>Tell us how to reach you. We call back within 30 minutes.</p></div>
+                    : <div><h2>Tell us about your project</h2><p>Two minutes. We read every brief ourselves.</p></div>}
                 <span className="bf-pct" aria-hidden="true">{pct}%</span>
                 <span className="bf-meter" aria-hidden="true"><i style={{ width: pct + '%' }}></i></span>
             </header>
@@ -103,7 +107,7 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
             <div className="ct-hp" aria-hidden="true" hidden><label>Website <input type="text" name="website" tabIndex="-1" autoComplete="off" value={d.website} onChange={(e) => form.setData('website', e.target.value)} /></label></div>
 
             <div className="bf-body">
-            {d.plan_id && plan ? (
+            {!book && d.plan_id && plan ? (
                 <p className="bf-plan"><Icon name="check" size="14" /><span>Package: <b>{plan.label}</b></span>
                     <button type="button" onClick={() => form.setData('plan_id', '')}>Remove</button></p>
             ) : null}
@@ -130,6 +134,20 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
                 </label>
             </div>
 
+            {book ? (
+                <fieldset className="bf-set">
+                    <legend>Your package</legend>
+                    <div className="bf-pkg">
+                        <div className="bf-pkg-top">
+                            <span className="bf-pkg-ico" aria-hidden="true"><Icon name="check" size="16" /></span>
+                            <div className="bf-pkg-name"><small>{book.group}</small><b>{book.name}</b></div>
+                            <div className="bf-pkg-price"><strong>{book.priceLabel}</strong>{book.note ? <small>{book.note}</small> : null}</div>
+                        </div>
+                        {book.services.length ? <div className="bf-pkg-svc">{book.services.map((s) => <i key={s}>{s}</i>)}</div> : null}
+                        {book.points.length ? <ul className="bf-pkg-pts">{book.points.map((pt, i) => <li key={i}><Icon name="check" size="12" /><span>{pt}</span></li>)}</ul> : null}
+                    </div>
+                </fieldset>
+            ) : (
             <fieldset className="bf-set">
                 <legend>What do you need? <small>Pick all that fit</small></legend>
                 <div className="bf-chips">
@@ -141,6 +159,7 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
                     ))}
                 </div>
             </fieldset>
+            )}
 
             <fieldset className="bf-set">
                 <legend>When do you want to start?</legend>
@@ -164,7 +183,7 @@ export function BriefForm({ serviceTitles, preselect, timelines, sent, plan = nu
             <footer className="bf-foot">
                 <small>We reply within 30 minutes during working hours.</small>
                 {tel ? <a className="bf-call" href={'tel:' + tel}><Icon name="phone" size="15" /> Instant call</a> : null}
-                <button className="bf-send" type="submit" disabled={form.processing || sending}>Submit <Icon name="arrow-right" size="15" /></button>
+                <button className="bf-send" type="submit" disabled={form.processing || sending}>{book ? 'Book now' : 'Submit'} <Icon name="arrow-right" size="15" /></button>
             </footer>
         </form>
     );

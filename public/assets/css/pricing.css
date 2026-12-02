@@ -30,3 +30,25 @@
 .pr-card.is-featured .pr-btn:hover{background:#f4b740;border-color:#f4b740}
 .pr-note{text-align:center;color:#4a5d6e}.pr-note a{color:#0a7ba6;font-weight:700;text-decoration:underline}
 @media (max-width:700px){.pr-grid.pr-n2{grid-template-columns:1fr}.pr-card.is-featured{transform:none}}
+
+/* "Book this package" pop-up: the project form in a centred card (a sheet from the bottom on a phone) */
+.pk{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:1rem}
+.pk-back{position:absolute;inset:0;background:rgba(9,18,24,.66);animation:pk-fade .2s ease-out}
+.pk-box{position:relative;width:min(40rem,100%);max-height:calc(100vh - 2rem);max-height:calc(100dvh - 2rem);overflow:auto;border-radius:1.3rem;background:#fff;box-shadow:0 40px 90px -28px rgba(5,14,20,.75);animation:pk-in .3s cubic-bezier(.2,.8,.2,1);overscroll-behavior:contain}
+.pk-box .bf{border:0;box-shadow:none;border-radius:0;padding:1.5rem 1.6rem 1.3rem}
+.pk-box .bf-head{padding-right:2.6rem}
+.pk-box .bf-foot{position:sticky;bottom:-1.3rem;margin:0 -1.6rem -1.3rem;padding:.9rem 1.6rem;background:#fff;box-shadow:0 -10px 14px -12px rgba(15,34,54,.25)}
+.pk-box .bf-done{min-height:23rem}
+.pk-x{position:absolute;top:.8rem;right:.8rem;z-index:3;display:grid;place-items:center;width:2.2rem;height:2.2rem;border:0;border-radius:50%;background:#eef3f6;color:#2c4252;font-size:1.5rem;line-height:1;cursor:pointer;transition:background .15s}
+.pk-x:hover{background:#dde8ee}
+.pk-x:focus-visible{outline:3px solid #0a7ba6;outline-offset:2px}
+@keyframes pk-fade{from{opacity:0}}
+@keyframes pk-in{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media (max-width:640px){
+  .pk{align-items:end;padding:0}
+  .pk-box{width:100%;max-height:92dvh;border-radius:1.3rem 1.3rem 0 0;animation:pk-up .3s cubic-bezier(.2,.8,.2,1)}
+  .pk-box .bf{padding:1.2rem 1rem 1rem}
+  .pk-box .bf-foot{margin:0 -1rem -1rem;padding:.8rem 1rem}
+}
+@keyframes pk-up{from{transform:translateY(100%)}}
+@media (prefers-reduced-motion:reduce){.pk-back,.pk-box{animation:none}}

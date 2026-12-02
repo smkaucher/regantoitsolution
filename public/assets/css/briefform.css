@@ -122,3 +122,20 @@
 }
 .bf-plan{display:flex;align-items:center;gap:.6rem;margin:0 0 1rem;padding:.7rem .9rem;border-radius:12px;background:#e8f4fa;color:#14516b;font-size:.92rem}
 .bf-plan span{flex:1}.bf-plan button{border:0;background:none;color:#14516b;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+
+/* ---------------- "Book this package" (BriefForm book mode, shown in the Pricing pop-up) ---------------- */
+.bf-pkg{display:grid;gap:.7rem;padding:.9rem 1rem;border-radius:.9rem;background:linear-gradient(160deg,#eef6fb,#f8fcfe);box-shadow:inset 0 0 0 1.5px #cfe3ee}
+.bf-pkg-top{display:flex;align-items:center;gap:.8rem}
+.bf-pkg-ico{display:grid;place-items:center;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--bf-teal);color:#fff}
+.bf-pkg-name{display:grid;min-width:0;flex:1}
+.bf-pkg-name small{color:#5b6f80;font-size:.74rem;font-weight:600}
+.bf-pkg-name b{color:var(--bf-ink);font-size:1.05rem;font-weight:800;line-height:1.25}
+.bf-pkg-price{display:grid;justify-items:end;text-align:right}
+.bf-pkg-price strong{color:var(--bf-teal);font-size:1.35rem;font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums}
+.bf-pkg-price small{color:#6b7f90;font-size:.72rem}
+.bf-pkg-svc{display:flex;flex-wrap:wrap;gap:.3rem}
+.bf-pkg-svc i{padding:.22rem .6rem;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #cfe3ee;color:#2c4252;font-size:.76rem;font-style:normal;font-weight:600}
+.bf-pkg-pts{display:grid;grid-template-columns:1fr 1fr;gap:.25rem .9rem;margin:0;padding:0;list-style:none}
+.bf-pkg-pts li{display:flex;align-items:flex-start;gap:.4rem;color:#3a5062;font-size:.8rem;line-height:1.4}
+.bf-pkg-pts svg{flex:none;margin-top:.2rem;color:var(--bf-teal)}
+@media (max-width:640px){.bf-pkg-pts{grid-template-columns:1fr}.bf-pkg-top{flex-wrap:wrap}.bf-pkg-price{justify-items:start;text-align:left;width:100%}}
