@@ -27,6 +27,7 @@ class HandleInertiaRequests extends Middleware
     {
         $site = [];
         $navServices = [];
+        $legalLinks = [];
         try {
             if (Schema::hasTable('settings')) {
                 $site = array_intersect_key(Setting::allSettings(), array_flip(self::SITE_KEYS));
@@ -34,6 +35,9 @@ class HandleInertiaRequests extends Middleware
                     'nav.services',
                     fn () => Service::active()->get(['id', 'title', 'slug', 'icon', 'sort_order'])
                 )->map(fn ($s) => ['title' => $s->title, 'slug' => $s->slug])->values()->all();
+                if (Schema::hasTable('legal_pages')) {
+                    $legalLinks = \App\Models\LegalPage::footerLinks();
+                }
             }
         } catch (\Throwable $e) {
             // DB not ready: render with defaults.
@@ -45,6 +49,7 @@ class HandleInertiaRequests extends Middleware
                 'address_fallback' => config('site.address'),
             ],
             'navServices' => $navServices,
+            'legalLinks' => $legalLinks, // footer links: Privacy Policy, Terms & Conditions (Admin > Legal pages)
             'locale' => app()->getLocale(),
             'year' => (int) date('Y'),
             'aiChatUrl' => route('ai.chat'),

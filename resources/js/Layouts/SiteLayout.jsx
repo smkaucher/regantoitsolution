@@ -111,7 +111,7 @@ function Navbar({ site, navServices, locale, path }) {
    The video is lazy: the <video> has no src until the footer is about to scroll into view, it pauses when the footer
    leaves the screen, and it is never loaded for visitors who ask for reduced motion or Data Saver. Until it plays, the
    dark gradient behind it is all that shows, so nothing jumps. */
-function Footer({ site, navServices, year }) {
+function Footer({ site, navServices, legalLinks = [], year }) {
     const root = useRef(null), vid = useRef(null);
     const soc = [['Facebook', 'facebook', site.facebook], ['Instagram', 'instagram', site.instagram], ['YouTube', 'youtube', site.youtube],
         ['TikTok', 'tiktok', site.tiktok], ['LinkedIn', 'linkedin', site.linkedin]];
@@ -193,7 +193,7 @@ function Footer({ site, navServices, year }) {
                         <a href={site.map_url} target="_blank" rel="noreferrer"><small className="ft-lbl">Address</small>{site.address || site.address_fallback}</a>
                     </div>
                 </div>
-                <div className="ft-bar"><div className="ft-copy"><small>{'© ' + year + ' ' + (site.footer_text || 'Reganto IT Solution. All Rights Reserved.')}</small><a href={url('/privacy-policy')}>Privacy Policy</a><a href={url('/terms-and-conditions')}>Terms &amp; Conditions</a></div><span className="ft-bar-links"><a href={url('/contact')}>Contact</a><a href={url('/team')}>Team</a></span></div>
+                <div className="ft-bar"><div className="ft-copy"><small>{'© ' + year + ' ' + (site.footer_text || 'Reganto IT Solution. All Rights Reserved.')}</small>{legalLinks.map((l) => <a key={l.url} href={url(l.url)}>{l.title}</a>)}</div><span className="ft-bar-links"><a href={url('/contact')}>Contact</a><a href={url('/team')}>Team</a></span></div>
             </div>
         </footer>
     );
@@ -270,7 +270,7 @@ function AiChat({ chatUrl }) {
 
 export default function SiteLayout({ children }) {
     const { props, url: pageUrl } = usePage();
-    const { site = {}, navServices = [], locale = 'en', year, aiChatUrl } = props;
+    const { site = {}, navServices = [], legalLinks = [], locale = 'en', year, aiChatUrl } = props;
     const path = pageUrl.split(/[?#]/)[0] || '/';
     const frame = useRef(null);
 
@@ -293,7 +293,7 @@ export default function SiteLayout({ children }) {
             <div className="page" id="top" ref={frame}>
                 <Navbar site={site} navServices={navServices} locale={locale} path={path} />
                 <main>{children}</main>
-                <Footer site={site} navServices={navServices} year={year} />
+                <Footer site={site} navServices={navServices} legalLinks={legalLinks} year={year} />
             </div>
             <Chat />
             <AiChat chatUrl={aiChatUrl} />

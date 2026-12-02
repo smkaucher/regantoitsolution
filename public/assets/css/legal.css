@@ -21,8 +21,8 @@
 .lg-sec:hover{border-color:#bfe0ef;box-shadow:0 18px 38px -30px rgba(10,123,166,.7)}
 .lg-n{display:grid;place-items:center;width:3rem;height:3rem;border-radius:.9rem;background:linear-gradient(145deg,#0d93c6,#0a5f82);color:#fff;font-weight:800;font-size:.95rem;letter-spacing:.02em}
 .lg-sec h2{text-align:left;margin:0 0 .6rem;font-size:1.25rem;letter-spacing:-.01em;color:#0f2236}
-.lg-sec p{margin:0 0 .7rem;line-height:1.75;color:#3d4f5e;font-size:.97rem}
-.lg-sec p:last-child{margin-bottom:0}
+
+
 .lg-contact{padding:2rem 1.8rem;border-radius:1.4rem;background:linear-gradient(160deg,#0d3f57,#0a7ba6);color:#fff}
 .lg-contact h2{text-align:left;margin:0 0 .3rem;font-size:1.4rem;color:#fff}
 .lg-contact p{margin:0 0 1.2rem;color:rgba(255,255,255,.82)}
@@ -34,3 +34,13 @@
 @media (max-width:900px){.lg-wrap{grid-template-columns:1fr}.lg-toc{position:static}.lg-toc ol{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.lg-toc ol{grid-template-columns:1fr}.lg-sec{grid-template-columns:1fr;padding:1.3rem 1.2rem}.lg-n{width:2.6rem;height:2.6rem}}
 html{scroll-padding-top:6rem}
+/* the admin's own text inside a section */
+.lg-html p{margin:0 0 .7rem;line-height:1.75;color:#3d4f5e;font-size:.97rem}
+.lg-html>:last-child{margin-bottom:0}
+.lg-html h3,.lg-html h4{margin:1rem 0 .4rem;text-align:left;color:#0f2236;letter-spacing:-.01em}
+.lg-html ul,.lg-html ol{margin:0 0 .8rem;padding-left:1.3rem;display:grid;gap:.35rem;line-height:1.65;color:#3d4f5e;font-size:.97rem}
+.lg-html ul{list-style:disc}.lg-html ol{list-style:decimal}
+.lg-html a{color:#0a7ba6;font-weight:600;text-decoration:underline}
+.lg-html strong,.lg-html b{color:#0f2236}
+.lg-plain{grid-template-columns:1fr}
+.lg-solo{grid-column:1 / -1}

@@ -62,5 +62,5 @@
             <a href="{{ config('site.map_url') }}" target="_blank" rel="noreferrer"><small class="ft-lbl">Address</small>{{ $site['address'] ?: config('site.address') }}</a>
         </div>
     </div>
-    <div class="closing-bar"><div class="ft-copy"><small>© {{ date('Y') }} {{ $site['footer_text'] ?? 'Reganto IT Solution. All Rights Reserved.' }}</small><a href="{{ url('/privacy-policy') }}">Privacy Policy</a><a href="{{ url('/terms-and-conditions') }}">Terms &amp; Conditions</a></div><span class="ft-bar-links"><a href="{{ url('/contact') }}">Contact</a><a href="{{ url('/team') }}">Team</a></span></div>
+    <div class="closing-bar"><div class="ft-copy"><small>© {{ date('Y') }} {{ $site['footer_text'] ?? 'Reganto IT Solution. All Rights Reserved.' }}</small>@foreach($legalLinks ?? [] as $l)<a href="{{ url($l['url']) }}">{{ $l['title'] }}</a>@endforeach</div><span class="ft-bar-links"><a href="{{ url('/contact') }}">Contact</a><a href="{{ url('/team') }}">Team</a></span></div>
 </footer>

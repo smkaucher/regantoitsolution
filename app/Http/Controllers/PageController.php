@@ -327,22 +327,43 @@ class PageController extends Controller
         ]);
     }
 
-    /** Privacy Policy and Terms & Conditions: the text is in resources/js/Pages/Legal.jsx; the contact details come from Site settings. */
+    /** Privacy Policy and Terms & Conditions: edited in Admin > Legal pages. */
     public function privacy()
     {
-        return Inertia::render('Legal', [
-            'meta' => $this->meta('Privacy Policy', 'How Reganto IT Solution collects, uses and protects your information.'),
-            'kind' => 'privacy',
-            'updated' => '2 December 2026',
-        ]);
+        return $this->legal('privacy-policy');
     }
 
     public function terms()
     {
+        return $this->legal('terms-and-conditions');
+    }
+
+    private function legal(string $slug)
+    {
+        \App\Models\LegalPage::ensureDefaults();
+        $page = \App\Models\LegalPage::active()->where('slug', $slug)->firstOrFail();
+        $name = $this->siteName();
+        // every <h2> starts a section; anything before the first one is an unnumbered opening
+        $parts = preg_split('/(?=<h2[\s>])/i', \App\Support\SafeHtml::clean(str_replace('{site}', e($name), (string) $page->body)), -1, PREG_SPLIT_NO_EMPTY);
+        $sections = collect($parts)->map(function ($html) {
+            $h = '';
+            if (preg_match('/^<h2[^>]*>(.*?)<\/h2>/is', $html, $m)) {
+                $h = trim(html_entity_decode(strip_tags($m[1])));
+                $html = substr($html, strlen($m[0]));
+            }
+
+            return ['h' => $h, 'html' => trim($html)];
+        })->filter(fn ($s) => $s['h'] !== '' || $s['html'] !== '')->values();
+
         return Inertia::render('Legal', [
-            'meta' => $this->meta('Terms & Conditions', 'The terms for using our website and hiring Reganto IT Solution for your project.'),
-            'kind' => 'terms',
-            'updated' => '2 December 2026',
+            'meta' => $this->meta($page->title, $page->lead),
+            'slug' => $page->slug,
+            'title' => $page->title,
+            'lead' => $page->lead,
+            'updated' => $page->updated_at->timezone('Asia/Dhaka')->format('j F Y'),
+            'sections' => $sections,
+            'others' => \App\Models\LegalPage::active()->where('id', '!=', $page->id)->get(['slug', 'title'])
+                ->map(fn ($o) => ['url' => '/' . $o->slug, 'title' => $o->title])->values(),
         ]);
     }
 

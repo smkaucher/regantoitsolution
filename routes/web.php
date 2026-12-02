@@ -92,6 +92,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('plans/{plan}/toggle', 'togglePlan')->name('plans.toggle');
             Route::delete('plans/{plan}', 'destroyPlan')->name('plans.destroy');
         });
+        Route::prefix('legal')->name('legal.')->controller(\App\Http\Controllers\Admin\LegalPageController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('{page}/edit', 'edit')->name('edit');
+            Route::put('{page}', 'update')->name('update');
+            Route::patch('{page}/toggle', 'toggle')->name('toggle');
+            Route::post('{page}/reset', 'reset')->name('reset');
+        });
         Route::patch('projects/{project}/toggle', [\App\Http\Controllers\Admin\ProjectController::class, 'toggle'])->name('projects.toggle');
         Route::resource('projects', \App\Http\Controllers\Admin\ProjectController::class)->except('show');
         Route::prefix('content/{type}')->where(['type' => 'testimonials|faqs|stats|clients', 'id' => '[0-9]+'])->name('content.')->group(function () {

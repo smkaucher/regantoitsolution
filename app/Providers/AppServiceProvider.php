@@ -32,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.app', 'partials.*', 'pages.*', 'home.*'], function ($view) {
             static $data = null;
             if ($data === null) {
-                $data = ['site' => [], 'navServices' => collect()];
+                $data = ['site' => [], 'navServices' => collect(), 'legalLinks' => []];
                 try {
                     if (Schema::hasTable('settings')) {
                         $data['site'] = Setting::allSettings();
@@ -40,6 +40,9 @@ class AppServiceProvider extends ServiceProvider
                             'nav.services',
                             fn () => Service::active()->get(['id', 'title', 'slug', 'icon', 'sort_order'])
                         );
+                    }
+                    if (Schema::hasTable('legal_pages')) {
+                        $data['legalLinks'] = \App\Models\LegalPage::footerLinks();
                     }
                 } catch (\Throwable $e) {
                     // DB not ready: render with defaults.
