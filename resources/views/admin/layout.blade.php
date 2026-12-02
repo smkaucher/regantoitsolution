@@ -15,7 +15,6 @@
     $nav = [
         ['Dashboard', 'admin.dashboard', 'admin', 'home'],
         ['Project requests', 'admin.requests.*', 'requests', 'inbox'],
-        ['Site settings', 'admin.settings', 'settings', 'cog'],
         ['Services', 'admin.services.*', 'services', 'grid'],
         ['Pricing', 'admin.pricing.*', 'pricing', 'tag'],
         ['Projects', 'admin.projects.*', 'projects', 'folder'],
@@ -25,7 +24,7 @@
     $ico = [
         'home' => '<path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/>',
         'inbox' => '<path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z"/>',
-        'cog' => '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M18.4 5.6l-1.8 1.8M7.4 16.6l-1.8 1.8"/>',
+        'cog' => '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.1-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.1.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.1.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.1-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.1.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.1-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.1-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.1.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
         'grid' => '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
         'tag' => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
         'doc' => '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
@@ -54,6 +53,7 @@
     </nav>
     <div class="ad-foot">
         <a href="{{ route('admin.profile') }}" class="{{ request()->routeIs('admin.profile') ? 'on' : '' }}">{!! $svg('user') !!}Profile</a>
+        <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'on' : '' }}">{!! $svg('cog') !!}Site settings</a>
         <a href="{{ url('/') }}" target="_blank" rel="noreferrer">{!! $svg('eye') !!}View site ↗</a>
         <form method="POST" action="{{ route('admin.logout') }}">@csrf<button type="submit">{!! $svg('out') !!}Log out</button></form>
     </div>
