@@ -18,7 +18,6 @@
         ['Site settings', 'admin.settings', 'settings', 'cog'],
         ['Services', 'admin.services.*', 'services', 'grid'],
         ['Pricing', 'admin.pricing.*', 'pricing', 'tag'],
-        ['Legal pages', 'admin.legal.*', 'legal', 'doc'],
         ['Projects', 'admin.projects.*', 'projects', 'folder'],
         ['Team', 'admin.team.*', 'team', 'users'],
     ];
@@ -51,6 +50,7 @@
         @foreach(\App\Support\ContentTypes::all() as $key => $c)
             <a href="{{ route('admin.content.index', $key) }}" class="{{ request()->route('type') === $key ? 'on' : '' }}">{!! $svg('page') !!}<span class="ad-nl">{{ $c['label'] }}</span>@if($key === 'testimonials' && ($waitingReviews = \App\Models\Testimonial::waiting()->count())) <span class="ad-badge">{{ $waitingReviews }}</span>@endif</a>
         @endforeach
+        <a href="{{ route('admin.legal.index') }}" class="{{ request()->routeIs('admin.legal.*') ? 'on' : '' }}">{!! $svg('doc') !!}<span class="ad-nl">Legal pages</span></a>
     </nav>
     <div class="ad-foot">
         <a href="{{ route('admin.profile') }}" class="{{ request()->routeIs('admin.profile') ? 'on' : '' }}">{!! $svg('user') !!}Profile</a>
