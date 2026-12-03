@@ -12,6 +12,14 @@ class PricingGroup extends Model
 
     protected $casts = ['is_active' => 'boolean'];
 
+    /** A text in the visitor's language: the Bangla one on the Bangla site when it is filled in, else the English one. */
+    public function t(string $field): ?string
+    {
+        $bn = app()->getLocale() === 'bn' ? trim((string) ($this->{$field . '_bn'} ?? '')) : '';
+
+        return $bn !== '' ? $bn : $this->{$field};
+    }
+
     public function plans(): HasMany
     {
         return $this->hasMany(PricingPlan::class)->orderBy('sort_order')->orderBy('id');

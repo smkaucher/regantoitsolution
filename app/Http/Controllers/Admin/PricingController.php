@@ -61,6 +61,8 @@ class PricingController extends Controller
         $d = $request->validate([
             'title' => 'required|string|max:120',
             'subtitle' => 'nullable|string|max:300',
+            'title_bn' => 'nullable|string|max:120',
+            'subtitle_bn' => 'nullable|string|max:300',
             'sort_order' => 'nullable|integer|min:0|max:65535',
         ]);
 
@@ -129,10 +131,15 @@ class PricingController extends Controller
             'service_item_ids' => 'nullable|array',
             'service_item_ids.*' => 'integer',
             'badge' => 'nullable|string|max:40',
+            'name_bn' => 'nullable|string|max:120',
+            'tagline_bn' => 'nullable|string|max:300',
+            'price_note_bn' => 'nullable|string|max:60',
+            'points_bn' => 'nullable|string|max:6000',
+            'badge_bn' => 'nullable|string|max:40',
             'sort_order' => 'nullable|integer|min:0|max:65535',
         ], ['price.integer' => 'Price must be a whole number of taka, like 5000. Leave it empty for "Custom quote".']);
 
-        $points = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) ($d['points'] ?? '')))));
+        $points = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($d['points'] ?? '')))));
 
         return [
             'pricing_group_id' => $d['pricing_group_id'],
@@ -141,6 +148,11 @@ class PricingController extends Controller
             'price' => isset($d['price']) && $d['price'] !== '' ? (int) $d['price'] : null,
             'price_note' => $d['price_note'] ?? null,
             'points' => $points,
+            'name_bn' => $d['name_bn'] ?? null,
+            'tagline_bn' => $d['tagline_bn'] ?? null,
+            'price_note_bn' => $d['price_note_bn'] ?? null,
+            'badge_bn' => $d['badge_bn'] ?? null,
+            'points_bn' => array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($d['points_bn'] ?? ''))))),
             'service_item_ids' => ServiceItem::whereIn('id', $d['service_item_ids'] ?? [])->pluck('id')->all(),
             'badge' => $d['badge'] ?? null,
             'sort_order' => $d['sort_order'] ?? 0,

@@ -10,11 +10,27 @@ class PricingPlan extends Model
 {
     protected $guarded = [];
 
-    protected $casts = ['points' => 'array', 'service_item_ids' => 'array', 'is_active' => 'boolean', 'is_featured' => 'boolean'];
+    protected $casts = ['points' => 'array', 'points_bn' => 'array', 'service_item_ids' => 'array', 'is_active' => 'boolean', 'is_featured' => 'boolean'];
 
     public function group(): BelongsTo
     {
         return $this->belongsTo(PricingGroup::class, 'pricing_group_id');
+    }
+
+    /** A text in the visitor's language: the Bangla one on the Bangla site when it is filled in, else the English one. */
+    public function t(string $field): ?string
+    {
+        $bn = app()->getLocale() === 'bn' ? trim((string) ($this->{$field . '_bn'} ?? '')) : '';
+
+        return $bn !== '' ? $bn : $this->{$field};
+    }
+
+    /** The "what is included" lines: the Bangla list on the Bangla site when it is filled in, else the English one. */
+    public function pointsT(): array
+    {
+        $bn = app()->getLocale() === 'bn' ? array_values(array_filter((array) ($this->points_bn ?? []))) : [];
+
+        return $bn ?: (array) ($this->points ?? []);
     }
 
     public function scopeActive($q)
