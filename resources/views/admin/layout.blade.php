@@ -17,6 +17,7 @@
         ['Project requests', 'admin.requests.*', 'requests', 'inbox'],
         ['Services', 'admin.services.*', 'services', 'grid'],
         ['Pricing', 'admin.pricing.*', 'pricing', 'tag'],
+        ['Campaigns', 'admin.campaigns.*', 'campaigns', 'mega'],
         ['Projects', 'admin.projects.*', 'projects', 'folder'],
         ['Team', 'admin.team.*', 'team', 'users'],
     ];
@@ -27,6 +28,7 @@
         'cog' => '<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.1-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.1.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.1.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.1-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.1.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.1-.1a2 2 0 0 1-1-1.8v-.5a2 2 0 0 1 1-1.7l.1-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.1.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
         'grid' => '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
         'tag' => '<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+        'mega' => '<path d="M3 10v4a1 1 0 0 0 1 1h2.5l5.5 4V5L6.5 9H4a1 1 0 0 0-1 1zM15.5 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
         'doc' => '<path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/>',
         'folder' => '<path d="M3 6.5h6l2 2.5h10V19H3z"/>',
         'users' => '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 20c.4-3.4 3-5.5 6-5.5s5.6 2.1 6 5.5M16 5.6a3 3 0 0 1 0 5.8M18 14.8c1.7.7 2.8 2.3 3 4.7"/>',

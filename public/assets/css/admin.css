@@ -479,3 +479,6 @@ button.ad-badge:hover{filter:brightness(.96)}
 .ad-who img{display:inline-block}
 .ad-table td.ad-actions{display:table-cell;text-align:right}
 .ad-table td.ad-actions>*{display:inline-block;vertical-align:middle;margin-left:.6rem}
+
+.ad-form input[type=datetime-local]{font:inherit;font-weight:400;border:1px solid #d4dde3;border-radius:10px;padding:.6rem .85rem;background:#fff;width:100%}
+.ad-form input[type=datetime-local]:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(75,155,196,.28)}

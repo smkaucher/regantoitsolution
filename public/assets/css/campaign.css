@@ -1,0 +1,52 @@
+/* Home page campaign pop-up (Admin > Campaigns). Built by public/assets/js/campaign.js.
+   Design: an offer ticket. A dark head (the picture, or the title when there is no picture), a perforated tear
+   line with a half-circle notch on each side, and a paper stub with the message and the button. */
+html.cmp-lock{overflow:hidden}
+.cmp{--ink:#0a1c28;--steel:#1d5578;--steel-2:#2b7aa8;--paper:#fbfdfe;--rule:#c4d4de;--cut:0px;
+  position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:1rem;
+  background:rgba(7,20,30,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;transition:opacity .22s ease}
+.cmp.is-in{opacity:1}
+
+/* the card: the drop shadow sits here so it follows the notches cut out of the ticket inside */
+.cmp-card{width:min(44rem,100%);max-height:calc(100dvh - 2rem);display:flex;filter:drop-shadow(0 28px 50px rgba(0,0,0,.5));transform:translateY(18px) scale(.97);transition:transform .26s cubic-bezier(.2,.8,.25,1)}
+.cmp.is-in .cmp-card{transform:none}
+.cmp-box{position:relative;width:100%;overflow:auto;border-radius:1.25rem;background:var(--paper);color:var(--ink);overscroll-behavior:contain;
+  -webkit-mask:radial-gradient(circle .8rem at 0 var(--cut),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle .8rem at 100% var(--cut),#0000 97%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle .8rem at 0 var(--cut),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle .8rem at 100% var(--cut),#0000 97%,#000) right/51% 100% no-repeat}
+
+.cmp-x{position:absolute;top:.75rem;right:.75rem;z-index:3;width:2.4rem;height:2.4rem;border:1px solid rgba(255,255,255,.3);border-radius:50%;background:rgba(10,28,40,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font:400 1.5rem/1 system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .15s}
+.cmp-x:hover{background:rgba(10,28,40,.92);transform:rotate(90deg)}
+.cmp-x:focus-visible,.cmp-btn:focus-visible{outline:3px solid #6cc4f0;outline-offset:2px}
+
+/* head */
+.cmp-head{background:var(--ink);color:#fff;line-height:0}
+.cmp-head img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.cmp-head.is-title{line-height:1.15;padding:2.6rem 3.4rem 2.2rem 1.8rem;border-left:.4rem solid #6cc4f0}
+.cmp-head.is-title .cmp-title{color:#fff;font-size:clamp(1.55rem,5.4vw,2.15rem);font-weight:800;letter-spacing:-.02em;line-height:1.15}
+
+/* stub */
+.cmp-stub{display:flex;align-items:center;justify-content:space-between;gap:1.1rem 1.8rem;padding:1.3rem 1.8rem 1.45rem;border-top:2px dashed var(--rule)}
+.cmp-copy{min-width:0;flex:1}
+.cmp-copy .cmp-title{margin:0;font-size:1.3rem;font-weight:800;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
+.cmp-text{margin:.3rem 0 0;font-size:.97rem;line-height:1.55;color:#4a5b66;white-space:pre-line}
+.cmp-copy .cmp-title + .cmp-text{margin-top:.35rem}
+.cmp-act{flex:none;display:flex;flex-direction:column;align-items:center;gap:.55rem}
+.cmp-btn{display:inline-flex;align-items:center;gap:.55rem;padding:.9rem 1.55rem;border-radius:999px;background:var(--steel);color:#fff;font-weight:700;font-size:.97rem;line-height:1.2;text-decoration:none;white-space:nowrap;box-shadow:0 8px 20px rgba(29,85,120,.32);transition:background .15s,transform .15s,box-shadow .15s}
+.cmp-btn:hover{background:var(--steel-2);transform:translateY(-1px);box-shadow:0 12px 26px rgba(29,85,120,.4)}
+.cmp-chev{width:.5rem;height:.5rem;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);transition:transform .15s}
+.cmp-btn:hover .cmp-chev{transform:rotate(45deg) translate(2px,-2px)}
+.cmp-prev{padding:.4rem;background:#fff4de;color:#8a5d00;font-size:.72rem;font-weight:600;text-align:center}
+
+/* no message and no button: the head is the whole ticket, so no tear line */
+.cmp-box.is-bare{-webkit-mask:none;mask:none}
+
+@media (max-width:560px){
+  .cmp{padding:.7rem}
+  .cmp-box{-webkit-mask:none;mask:none}
+  .cmp-head.is-title{padding:2.4rem 3.2rem 1.7rem 1.3rem}
+  .cmp-stub{flex-direction:column;align-items:stretch;text-align:center;padding:1.2rem 1.2rem 1.3rem}
+  .cmp-copy .cmp-title{font-size:1.2rem}
+  .cmp-act{align-items:stretch}
+  .cmp-btn{justify-content:center;padding:.95rem 1.2rem}
+}
+@media (prefers-reduced-motion:reduce){.cmp,.cmp-card,.cmp-btn,.cmp-chev,.cmp-x{transition:none}}

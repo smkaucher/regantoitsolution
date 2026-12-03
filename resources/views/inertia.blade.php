@@ -76,5 +76,6 @@
 </head>
 <body>
     @inertia
+    @include('partials.campaign-popup')
 </body>
 </html>

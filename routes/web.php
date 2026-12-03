@@ -92,6 +92,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::patch('plans/{plan}/toggle', 'togglePlan')->name('plans.toggle');
             Route::delete('plans/{plan}', 'destroyPlan')->name('plans.destroy');
         });
+        Route::patch('campaigns/{campaign}/toggle', [\App\Http\Controllers\Admin\CampaignController::class, 'toggle'])->name('campaigns.toggle');
+        Route::resource('campaigns', \App\Http\Controllers\Admin\CampaignController::class)->except('show');
         Route::prefix('legal')->name('legal.')->controller(\App\Http\Controllers\Admin\LegalPageController::class)->group(function () {
             Route::get('/', 'index')->name('index');
             Route::get('{page}/edit', 'edit')->name('edit');
