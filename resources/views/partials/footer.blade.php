@@ -12,7 +12,7 @@
     <div class="closing-top">
         <div class="closing-copy">
             <h2>Let’s Build Something Bold — Together</h2>
-            <p>Book a FREE 15-minute strategy call with our expert team in the USA and globally to get personalized guidance in minutes.</p>
+            <p>Book a FREE 15-minute strategy call with our expert team in Dhaka, serving clients worldwide, to get personalized guidance in minutes.</p>
             <div class="closing-actions">
                 <a class="btn" href="{{ $site['book_call_url'] ?? url('/contact') }}">Book Your FREE Strategy Call <x-icon name="arrow-right" /></a>
                 <a class="btn ghost-l" href="{{ url('/services') }}">View Services <x-icon name="layers" /></a>

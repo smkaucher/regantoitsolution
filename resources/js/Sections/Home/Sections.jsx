@@ -151,7 +151,7 @@ export function Reviews({ testimonials, reviewUrl }) {
             <div className="hm-head">
                 <p className="hm-eb"><i></i>CLIENT REVIEWS</p>
                 <h2 className="hm-h2">What clients say about <em>working with us.</em></h2>
-                <p className="hm-sub"><b>★ 4.9</b> out of 5 from 30+ reviews. <a href="https://clutch.co/">Read them on Clutch</a></p>
+                <p className="hm-sub"><b>★ 4.9</b> out of 5 from 30+ reviews.</p>
             </div>
             {testimonials.length ? (
                 <div className="cf" data-carousel role="region" aria-roledescription="carousel" aria-label="Client reviews" tabIndex="0">

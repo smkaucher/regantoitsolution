@@ -20,6 +20,8 @@ Route::middleware(\App\Http\Middleware\HandleInertiaRequests::class)->group(func
     Route::get('/contact', [PageController::class, 'contact'])->name('contact');
     Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 });
+// Old site link (ads, footer CTA): the free strategy call is booked from the contact page now.
+Route::permanentRedirect('/client/book-call', '/contact');
 Route::get('/home2', [HomeController::class, 'home2'])->name('home2');
 Route::get('/_/home/{part}', [HomeController::class, 'section'])->whereIn('part', ['services', 'work', 'features', 'reviews', 'faq'])->name('home.section');
 Route::get('/_/services/{slug}', [PageController::class, 'serviceCards'])->name('services.cards');

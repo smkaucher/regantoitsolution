@@ -146,7 +146,7 @@ function Footer({ site, navServices, legalLinks = [], year }) {
                 <div className="ft-top">
                     <div className="ft-ask">
                         <h2>Let’s build something bold, together.</h2>
-                        <p>Book a free 15-minute strategy call with our expert team in the USA and globally, and get personalized guidance in minutes.</p>
+                        <p>Book a free 15-minute strategy call with our expert team in Dhaka, serving clients worldwide, and get personalized guidance in minutes.</p>
                         <div className="ft-actions">
                             <a className="ft-btn" href={site.book_call_url || url('/contact')}>Book your free strategy call <Icon name="arrow-right" /></a>
                             <a className="ft-btn ghost" href={url('/services')}>View services <Icon name="layers" /></a>

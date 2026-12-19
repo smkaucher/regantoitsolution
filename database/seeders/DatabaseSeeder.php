@@ -37,7 +37,7 @@ class DatabaseSeeder extends Seeder
             'phone' => '+1 (929) 699-8935',
             'whatsapp' => 'https://wa.me/19296998935',
             'address' => '',
-            'book_call_url' => 'https://regantoitsolution.com/client/book-call',
+            'book_call_url' => '', // empty = the contact page
             'facebook' => 'https://www.facebook.com/RegantoITSolution',
             'instagram' => 'https://www.instagram.com/regantoitsolution',
             'linkedin' => 'https://www.linkedin.com/',
