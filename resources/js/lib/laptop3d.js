@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { isDoomsday } from './siteTheme';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SCREEN_W = 572, SCREEN_H = 346;            // the HTML screen's own size
@@ -65,11 +66,20 @@ export function bootLaptop3D({ dv: dvEl, screenEl, onLost }) {
   scene.add(key, new THREE.AmbientLight(0xdfe8f0, 0.35));
 
   /* ---------- Materials ---------- */
-  const alu = new THREE.MeshStandardMaterial({ color: 0xd3d8dd, metalness: 0.92, roughness: 0.3 });
-  const aluDark = new THREE.MeshStandardMaterial({ color: 0xaab3bb, metalness: 0.9, roughness: 0.35 });
-  const keyMat = new THREE.MeshStandardMaterial({ color: 0x2b3036, metalness: 0.25, roughness: 0.55 });
-  const padMat = new THREE.MeshStandardMaterial({ color: 0xc3cad0, metalness: 0.7, roughness: 0.18 });
-  const bezel = new THREE.MeshStandardMaterial({ color: 0x0c1014, metalness: 0.2, roughness: 0.35 });
+  // Doomsday theme: a rugged gunmetal laptop with armour bumpers, a frame round the screen, green glow strips and
+  // a green-lit keyboard (built below). Basic: the slim silver aluminium laptop.
+  const dd = isDoomsday();
+  const alu = new THREE.MeshStandardMaterial(dd ? { color: 0x353b39, metalness: 0.8, roughness: 0.48, envMapIntensity: 0.45 } : { color: 0xd3d8dd, metalness: 0.92, roughness: 0.3 });
+  const aluDark = new THREE.MeshStandardMaterial(dd ? { color: 0x1d2220, metalness: 0.75, roughness: 0.55, envMapIntensity: 0.4 } : { color: 0xaab3bb, metalness: 0.9, roughness: 0.35 });
+  const keyMat = new THREE.MeshStandardMaterial(dd ? { color: 0x101513, metalness: 0.3, roughness: 0.6, emissive: 0x05200e, emissiveIntensity: 0.7, envMapIntensity: 0.3 } : { color: 0x2b3036, metalness: 0.25, roughness: 0.55 });
+  const padMat = new THREE.MeshStandardMaterial(dd ? { color: 0x232927, metalness: 0.6, roughness: 0.4, envMapIntensity: 0.4 } : { color: 0xc3cad0, metalness: 0.7, roughness: 0.18 });
+  const bezel = new THREE.MeshStandardMaterial({ color: dd ? 0x080b0a : 0x0c1014, metalness: 0.2, roughness: 0.35 });
+  if (dd) {
+    key.intensity = 1.6;
+    const rimG = new THREE.DirectionalLight(0x3dff8f, 0.9);   // green light from behind and below: the glow of the ruins
+    rimG.position.set(3, -2, -6);
+    scene.add(rimG);
+  }
   const glass = new THREE.MeshStandardMaterial({ color: 0x0a0f14, metalness: 0.1, roughness: 0.15 });
 
   /* ---------- The model: root (position/scale/turn) > lid (hinged) + base (hinged) ---------- */
@@ -141,14 +151,56 @@ export function bootLaptop3D({ dv: dvEl, screenEl, onLost }) {
   sc.width = sc.height = 128;
   const g = sc.getContext('2d');
   const grad = g.createRadialGradient(64, 64, 4, 64, 64, 64);
-  grad.addColorStop(0, 'rgba(15,34,54,.42)');
-  grad.addColorStop(1, 'rgba(15,34,54,0)');
+  grad.addColorStop(0, dd ? 'rgba(0,0,0,.7)' : 'rgba(15,34,54,.42)');
+  grad.addColorStop(1, dd ? 'rgba(0,0,0,0)' : 'rgba(15,34,54,0)');
   g.fillStyle = grad;
   g.fillRect(0, 0, 128, 128);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.6), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.set(0, -BASE_T - 0.02, BASE_D / 2);
   root.add(shadow);
+  if (dd) addArmour();
+
+  /* Doomsday: the rugged parts. All of it hangs on the lid or the base, so it opens, folds and travels with them. */
+  function addArmour() {
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x121615, metalness: 0.4, roughness: 0.75, envMapIntensity: 0.3 });
+    const neon = new THREE.MeshBasicMaterial({ color: 0x3dff8f });
+    const box = (w, h, d, mat, x, y, z, parent, r = 0.02) => {
+      const o = new THREE.Mesh(r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d), mat);
+      o.position.set(x, y, z); parent.add(o); return o;
+    };
+    const cy = LID_H / 2 + 0.012, F = 0.075;   // the frame stands this far outside the lid
+    // frame round the screen: four gunmetal bars, set a little in front of the glass
+    box(LID_W + 2 * F, F + 0.02, 0.07, alu, 0, LID_H + 0.012 + F / 2 - 0.01, -0.01, lid);
+    box(LID_W + 2 * F, F + 0.02, 0.07, alu, 0, 0.012 - F / 2 + 0.01, -0.01, lid);
+    for (const sx of [-1, 1]) box(F + 0.02, LID_H + 2 * F, 0.07, alu, sx * (LID_W / 2 + F / 2 - 0.01), cy, -0.01, lid);
+    // the header plate in the middle of the top bar, with a green slit
+    box(0.9, 0.11, 0.05, aluDark, 0, LID_H + 0.012 + F * 0.55, 0.03, lid);
+    box(0.62, 0.012, 0.01, neon, 0, LID_H + 0.012 + F * 0.55, 0.057, lid, 0);
+    // corner bumpers: an L of two blocks at each corner
+    for (const sx of [-1, 1]) for (const sy of [0, 1]) {
+      const x = sx * (LID_W / 2 + F * 0.45), y = sy ? LID_H + 0.012 + F * 0.45 : 0.012 - F * 0.45;
+      box(0.36, 0.13, 0.11, rubber, x - sx * 0.1, y, -0.01, lid, 0.04);
+      box(0.13, 0.36, 0.11, rubber, x, y - (sy ? 1 : -1) * 0.1, -0.01, lid, 0.04);
+    }
+    // glow lines just inside the frame (left, right, under the screen)
+    for (const sx of [-1, 1]) box(0.012, LID_H * 0.62, 0.01, neon, sx * (LID_W / 2 + 0.012), cy, 0.03, lid, 0);
+    box(LID_W * 0.5, 0.012, 0.01, neon, 0, 0.012 - 0.012, 0.03, lid, 0);
+    // heavy hinge blocks
+    for (const sx of [-1, 1]) box(0.5, 0.16, 0.16, aluDark, sx * (LID_W / 2 - 0.35), -0.01, -0.04, root, 0.04);
+
+    // base: thicker rim, corner bumpers, front vents and a green strip along the front edge
+    box(BASE_W + 0.12, 0.05, BASE_D + 0.1, aluDark, 0, -BASE_T - 0.02, BASE_D / 2, base, 0.03);
+    for (const sx of [-1, 1]) for (const sz of [0, 1]) {
+      box(0.3, BASE_T + 0.1, 0.3, rubber, sx * (BASE_W / 2 + 0.02), -BASE_T / 2 - 0.02, sz ? BASE_D + 0.02 : 0.05, base, 0.06);
+    }
+    for (let i = 0; i < 6; i++) {
+      for (const sx of [-1, 1]) box(0.05, 0.035, 0.01, rubber, sx * (0.75 + i * 0.09), -BASE_T / 2 - 0.01, BASE_D + 0.052, base, 0);
+    }
+    box(0.9, 0.012, 0.01, neon, 0, -BASE_T / 2 - 0.01, BASE_D + 0.056, base, 0);
+    // palm-rest plates either side of the touchpad
+    for (const sx of [-1, 1]) box(0.9, 0.012, 0.46, padMat, sx * 0.92, 0.002, 1.45, base, 0.01);
+  }
 
   /* ---------- State from home2.js ---------- */
   let state = null;

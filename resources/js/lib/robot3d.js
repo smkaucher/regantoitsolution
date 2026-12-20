@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { lowEnd } from './perf';
+import { isDoomsday } from './siteTheme';
 
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -48,25 +49,28 @@ export function bootRobot({ canvas, onSay, onLost }) {
   key.position.set(2.5, 4, 5);
   scene.add(key);
 
-  const rim = new THREE.DirectionalLight(0x7fd8ff, 1.2);   // cool rim light from behind-left: a soft glow along the edges
+  // Doomsday theme: a dark gunmetal robot with green glowing eyes, chest light and antenna, lit green from behind
+  const dd = isDoomsday();
+  const rim = new THREE.DirectionalLight(dd ? 0x3dff8f : 0x7fd8ff, dd ? 1.8 : 1.2);   // cool rim light from behind-left: a soft glow along the edges
   rim.position.set(-3, 2, -4);
   scene.add(rim);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xbfd9e8, 1.4));   // soft fill so the white shell reads white, not grey
+  scene.add(dd ? new THREE.HemisphereLight(0xdfe8e3, 0x10301f, 1.1) : new THREE.HemisphereLight(0xffffff, 0xbfd9e8, 1.4));   // soft fill so the white shell reads white, not grey
 
   // fewer segments on weak phones: the shapes look the same at this size, but cost half as much to draw
   const q = (n) => (light ? Math.max(5, Math.round(n * 0.55)) : n);
 
   // glossy pearl-white shell, brand-teal joints, a deep navy glass visor, glowing cyan eyes and a little blush
   // (weak devices get plain standard materials: no clear-coat pass and no environment map)
+  const SHELL = dd ? 0x5d6663 : 0xf4f7fa;
   const shell = light
-    ? new THREE.MeshStandardMaterial({ color: 0xf4f7fa, roughness: 0.35, metalness: 0.05 })
-    : new THREE.MeshPhysicalMaterial({ color: 0xf4f7fa, roughness: 0.24, metalness: 0.08, clearcoat: 1, clearcoatRoughness: 0.12 });
-  const trim = new THREE.MeshStandardMaterial({ color: 0xb7cad6, roughness: 0.3, metalness: 0.45 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0x06141f, roughness: 0.08, metalness: 0.5 });
-  const glow = new THREE.MeshBasicMaterial({ color: 0x7ff3ff });
-  const gold = new THREE.MeshStandardMaterial({ color: 0x0a7ba6, roughness: 0.3, metalness: 0.5, emissive: 0x04384d });
-  const joint = new THREE.MeshStandardMaterial({ color: 0x1d7da3, roughness: 0.34, metalness: 0.55 });
-  const cheekMat = new THREE.MeshBasicMaterial({ color: 0xff9fb8, transparent: true, opacity: 0.6 });
+    ? new THREE.MeshStandardMaterial({ color: SHELL, roughness: dd ? 0.4 : 0.35, metalness: dd ? 0.7 : 0.05 })
+    : new THREE.MeshPhysicalMaterial({ color: SHELL, roughness: dd ? 0.32 : 0.24, metalness: dd ? 0.75 : 0.08, clearcoat: dd ? 0.4 : 1, clearcoatRoughness: dd ? 0.3 : 0.12 });
+  const trim = new THREE.MeshStandardMaterial({ color: dd ? 0x2c3331 : 0xb7cad6, roughness: 0.3, metalness: dd ? 0.7 : 0.45 });
+  const glass = new THREE.MeshStandardMaterial({ color: dd ? 0x020504 : 0x06141f, roughness: 0.08, metalness: 0.5 });
+  const glow = new THREE.MeshBasicMaterial({ color: dd ? 0x3dff8f : 0x7ff3ff });
+  const gold = new THREE.MeshStandardMaterial(dd ? { color: 0x2ee87a, roughness: 0.3, metalness: 0.3, emissive: 0x1fb85c } : { color: 0x0a7ba6, roughness: 0.3, metalness: 0.5, emissive: 0x04384d });
+  const joint = new THREE.MeshStandardMaterial({ color: dd ? 0x1e2422 : 0x1d7da3, roughness: dd ? 0.45 : 0.34, metalness: dd ? 0.7 : 0.55 });
+  const cheekMat = new THREE.MeshBasicMaterial({ color: 0xff9fb8, transparent: true, opacity: dd ? 0 : 0.6, visible: !dd });
   const geos = [];
   const geo = (g) => { geos.push(g); return g; };
   const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo(g), m); o.position.set(x, y, z); return o; };
@@ -90,7 +94,7 @@ export function bootRobot({ canvas, onSay, onLost }) {
   robot.add(head);
   head.add(mesh(new RoundedBoxGeometry(1.6, 1.2, 1.1, q(8), 0.48), shell));
   head.add(mesh(new RoundedBoxGeometry(1.3, 0.8, 0.2, q(6), 0.28), glass, 0, 0.02, 0.47));
-  const eyeG = geo(new THREE.CapsuleGeometry(0.085, 0.14, 4, q(12)));
+  const eyeG = geo(dd ? new THREE.CapsuleGeometry(0.12, 0.02, 4, q(16)) : new THREE.CapsuleGeometry(0.085, 0.14, 4, q(12)));   // Doomsday: big round eyes
   const eyeL = new THREE.Mesh(eyeG, glow), eyeR = new THREE.Mesh(eyeG, glow);
   eyeL.position.set(-0.3, 0.08, 0.585); eyeR.position.set(0.3, 0.08, 0.585);
   head.add(eyeL, eyeR);
@@ -272,7 +276,7 @@ export function bootRobot({ canvas, onSay, onLost }) {
   }
 
   // soft shadow on the floor
-  const halo = mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: 0x0a2f4a, transparent: true, opacity: 0.2 }), 0, GROUND - 0.02, 0);
+  const halo = mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshBasicMaterial({ color: dd ? 0x2ee87a : 0x0a2f4a, transparent: true, opacity: dd ? 0.18 : 0.2 }), 0, GROUND - 0.02, 0);
   halo.rotation.x = -Math.PI / 2;
   scene.add(halo);
 

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" preserveAspectRatio="none">
+  <!-- Doomsday theme: the cracked stone slab the hero laptop rests on (top face + front face), with green-lit cracks. -->
+  <defs>
+    <linearGradient id="top" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b423f"/>
+      <stop offset="1" stop-color="#2a302d"/>
+    </linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#262b29"/>
+      <stop offset=".5" stop-color="#151917"/>
+      <stop offset="1" stop-color="#070908"/>
+    </linearGradient>
+    <radialGradient id="lit" cx=".5" cy=".2" r=".6">
+      <stop offset="0" stop-color="#3dff8f" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#3dff8f" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="g" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="grain">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+  <!-- top face: a slightly uneven slab seen from above -->
+  <path d="M60 18 L940 10 L1000 110 L0 118 Z" fill="url(#top)"/>
+  <path d="M60 18 L940 10 L1000 110 L0 118 Z" fill="url(#lit)"/>
+  <!-- front face, broken edge -->
+  <path d="M0 118 L1000 110 L996 290 L820 296 L790 284 L640 298 L420 292 L380 300 L150 294 L4 298 Z" fill="url(#front)"/>
+  <!-- the top's front edge catches the light -->
+  <path d="M0 118 L1000 110" stroke="#5a6360" stroke-width="3"/>
+  <!-- chips and cracks in the stone -->
+  <g fill="none" stroke="#0b0d0c" stroke-width="2.4" stroke-linecap="round">
+    <path d="M150 30 l40 26 -18 22 44 30"/>
+    <path d="M860 26 l-30 30 26 16 -40 36"/>
+    <path d="M470 120 l14 50 -22 40 18 60"/>
+    <path d="M90 130 l30 60 -14 50"/>
+    <path d="M900 120 l-20 70 24 40"/>
+  </g>
+  <!-- green light shining through the cracks -->
+  <g fill="none" stroke="#3dff8f" stroke-width="1.8" stroke-linecap="round" filter="url(#g)">
+    <path d="M150 30 l40 26 -18 22 44 30"/>
+    <path d="M860 26 l-30 30 26 16 -40 36"/>
+    <path d="M470 120 l14 50 -22 40 18 60"/>
+    <path d="M300 112 l20 30 -12 26 22 30" opacity=".7"/>
+    <path d="M720 112 l-16 40 20 24" opacity=".7"/>
+  </g>
+  <rect width="1000" height="300" fill="#000" filter="url(#grain)" opacity=".6"/>
+</svg>

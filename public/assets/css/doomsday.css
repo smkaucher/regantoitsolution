@@ -103,3 +103,8 @@ html[data-theme=doomsday] .pr-card.is-featured .pr-btn:hover{background:#0b1a12;
 
 /* Google map: night look */
 html[data-theme=doomsday] .map-frame iframe{filter:invert(.9) hue-rotate(180deg) saturate(.6) brightness(.9)}
+
+/* hero: the laptop rests on a cracked stone slab (the slab stays when the laptop travels on down the page) */
+html[data-theme=doomsday] .h2-stage::before{content:"";position:absolute;left:16%;width:74%;top:74%;aspect-ratio:1000/300;pointer-events:none;
+  background:url(../img/doomsday/slab.svg) 0 0/100% 100% no-repeat;filter:drop-shadow(0 30px 40px rgba(0,0,0,.8)) drop-shadow(0 0 30px rgba(46,232,122,.12))}
+@media (max-width:900px){html[data-theme=doomsday] .h2-stage::before{display:none}}
