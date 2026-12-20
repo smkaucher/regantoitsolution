@@ -143,9 +143,11 @@ html[data-theme=doomsday] .dv-screen{background:#030806}
 html[data-theme=doomsday] .dv-screen::after{background:linear-gradient(120deg,rgba(180,255,210,.07),transparent 40%)}
 html[data-theme=doomsday] .dv-screen .win-task,html[data-theme=doomsday] .dv-screen .win-icons{display:none}
 html[data-theme=doomsday] .dv-screen .dv-scr{bottom:0}
+/* wallpaper: the hero's storm picture, darkened in the middle so the card stays readable */
 html[data-theme=doomsday] .dv-scr[data-scr=site]{background:
   repeating-linear-gradient(0deg,rgba(61,255,143,.035) 0 1px,transparent 1px 3px),
-  radial-gradient(70% 80% at 50% 45%,#0c2017 0,#06120c 55%,#030806 100%)}
+  radial-gradient(60% 75% at 50% 48%,rgba(3,8,6,.82) 0,rgba(3,8,6,.6) 55%,rgba(3,8,6,.35) 100%),
+  #030806 url(/assets/img/doomsday/hero-bg.webp) 50% 55%/cover no-repeat}
 html[data-theme=doomsday] .dv-screen .wp{background:transparent}
 html[data-theme=doomsday] .dv-screen .wp::before{background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(3,10,6,.55),transparent 75%)}
 html[data-theme=doomsday] .dv-screen .wp-glyph{color:rgba(61,255,143,.07)}
