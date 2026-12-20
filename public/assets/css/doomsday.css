@@ -239,3 +239,11 @@ html[data-theme=doomsday] .hm-faq,html[data-theme=doomsday] .h2-dock{background:
   linear-gradient(180deg,rgba(3,8,6,.92) 0%,rgba(3,8,6,.62) 22%,rgba(3,8,6,.62) 78%,rgba(3,8,6,.92) 100%),
   linear-gradient(90deg,rgba(3,8,6,.55),transparent 60%),
   #030806 url(/assets/img/doomsday/services-bg.webp) 50% 50%/cover no-repeat}
+
+/* ---------- footer: the hero picture behind all of it (the video is not shown in this theme) ---------- */
+html[data-theme=doomsday] .ft{background:
+  linear-gradient(180deg,rgba(3,8,6,.55) 0%,rgba(3,8,6,.7) 45%,rgba(3,8,6,.9) 100%),
+  #030806 url(/assets/img/doomsday/hero-bg.webp) 50% 40%/cover no-repeat}
+html[data-theme=doomsday] .ft-hero{background:transparent}
+html[data-theme=doomsday] .ft-video{display:none}
+html[data-theme=doomsday] .ft-shade{background:linear-gradient(90deg,rgba(3,8,6,.6),rgba(3,8,6,.15))}
