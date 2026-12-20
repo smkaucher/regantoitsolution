@@ -161,45 +161,130 @@ export function bootLaptop3D({ dv: dvEl, screenEl, onLost }) {
   root.add(shadow);
   if (dd) addArmour();
 
-  /* Doomsday: the rugged parts. All of it hangs on the lid or the base, so it opens, folds and travels with them. */
+  /* Doomsday: the rugged laptop. All of it hangs on the lid or the base, so it opens, folds and travels with them.
+     Lid: a thick gunmetal frame with cut corners, a raised tab on top (camera + name plate), a bevelled inner edge,
+     rails and bolts down the sides. Base: a body with cut front corners, a full keyboard of grey keys in a dark tray,
+     a big bevelled touchpad and angled bumpers on the front corners. */
   function addArmour() {
-    const rubber = new THREE.MeshStandardMaterial({ color: 0x121615, metalness: 0.4, roughness: 0.75, envMapIntensity: 0.3 });
-    const neon = new THREE.MeshBasicMaterial({ color: 0x3dff8f });
+    const rubber = new THREE.MeshStandardMaterial({ color: 0x141917, metalness: 0.45, roughness: 0.7, envMapIntensity: 0.35 });
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x3a413e, metalness: 0.82, roughness: 0.42, envMapIntensity: 0.55 });
+    const edgeMat = new THREE.MeshStandardMaterial({ color: 0x59625e, metalness: 0.85, roughness: 0.32, envMapIntensity: 0.7 });
+    const darkMat = new THREE.MeshStandardMaterial({ color: 0x0c100e, metalness: 0.4, roughness: 0.6 });
+    const keyTop = new THREE.MeshStandardMaterial({ color: 0x2b312f, metalness: 0.35, roughness: 0.5, envMapIntensity: 0.5 });
     const box = (w, h, d, mat, x, y, z, parent, r = 0.02) => {
       const o = new THREE.Mesh(r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d), mat);
       o.position.set(x, y, z); parent.add(o); return o;
     };
-    const cy = LID_H / 2 + 0.012, F = 0.075;   // the frame stands this far outside the lid
-    // frame round the screen: four gunmetal bars, set a little in front of the glass
-    box(LID_W + 2 * F, F + 0.02, 0.07, alu, 0, LID_H + 0.012 + F / 2 - 0.01, -0.01, lid);
-    box(LID_W + 2 * F, F + 0.02, 0.07, alu, 0, 0.012 - F / 2 + 0.01, -0.01, lid);
-    for (const sx of [-1, 1]) box(F + 0.02, LID_H + 2 * F, 0.07, alu, sx * (LID_W / 2 + F / 2 - 0.01), cy, -0.01, lid);
-    // the header plate in the middle of the top bar, with a green slit
-    box(0.9, 0.11, 0.05, aluDark, 0, LID_H + 0.012 + F * 0.55, 0.03, lid);
-    box(0.62, 0.012, 0.01, neon, 0, LID_H + 0.012 + F * 0.55, 0.057, lid, 0);
-    // corner bumpers: an L of two blocks at each corner
-    for (const sx of [-1, 1]) for (const sy of [0, 1]) {
-      const x = sx * (LID_W / 2 + F * 0.45), y = sy ? LID_H + 0.012 + F * 0.45 : 0.012 - F * 0.45;
-      box(0.36, 0.13, 0.11, rubber, x - sx * 0.1, y, -0.01, lid, 0.04);
-      box(0.13, 0.36, 0.11, rubber, x, y - (sy ? 1 : -1) * 0.1, -0.01, lid, 0.04);
-    }
-    // glow lines just inside the frame (left, right, under the screen)
-    for (const sx of [-1, 1]) box(0.012, LID_H * 0.62, 0.01, neon, sx * (LID_W / 2 + 0.012), cy, 0.03, lid, 0);
-    box(LID_W * 0.5, 0.012, 0.01, neon, 0, 0.012 - 0.012, 0.03, lid, 0);
-    // heavy hinge blocks
-    for (const sx of [-1, 1]) box(0.5, 0.16, 0.16, aluDark, sx * (LID_W / 2 - 0.35), -0.01, -0.04, root, 0.04);
+    // a closed outline from points, with optional holes, extruded with a crisp chamfer
+    const shapeOf = (pts) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); sh.closePath(); return sh; };
+    const pathOf = (pts) => { const p = new THREE.Path(); pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); p.closePath(); return p; };
+    const cut = (l, b, r, t, c) => [[l + c, b], [r - c, b], [r, b + c], [r, t - c], [r - c, t], [l + c, t], [l, t - c], [l, b + c]];
+    const extrude = (shape, depth, bevel, mat) => new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 1 }), mat);
 
-    // base: thicker rim, corner bumpers, front vents and a green strip along the front edge
-    box(BASE_W + 0.12, 0.05, BASE_D + 0.1, aluDark, 0, -BASE_T - 0.02, BASE_D / 2, base, 0.03);
-    for (const sx of [-1, 1]) for (const sz of [0, 1]) {
-      box(0.3, BASE_T + 0.1, 0.3, rubber, sx * (BASE_W / 2 + 0.02), -BASE_T / 2 - 0.02, sz ? BASE_D + 0.02 : 0.05, base, 0.06);
+    // ----- lid -----
+    camRing.visible = camLens.visible = camGlint.visible = false;   // the camera moves up onto the tab
+    const L = -1.7, R = 1.7, B = -0.11, T = LID_H + 0.012 + 0.15, TAB = 0.075;
+    const HX = SW / 2 + 0.018, HB = screenCenterY - SH / 2 - 0.016, HT = screenCenterY + SH / 2 + 0.016;   // the window round the screen
+    const outer = [
+      [L + 0.17, B], [-0.56, B], [-0.5, B - 0.05], [0.5, B - 0.05], [0.56, B], [R - 0.17, B], [R, B + 0.17],
+      [R, T - 0.17], [R - 0.17, T], [0.7, T], [0.62, T + TAB], [-0.62, T + TAB], [-0.7, T], [L + 0.17, T], [L, T - 0.17], [L, B + 0.17],
+    ];
+    const frameShape = shapeOf(outer);
+    frameShape.holes.push(pathOf(cut(-HX, HB, HX, HT, 0.05).reverse()));
+    const frame = extrude(frameShape, 0.03, 0.014, frameMat);
+    frame.position.z = -0.03;
+    lid.add(frame);
+    // the bevelled inner edge: a lighter ring just round the window
+    const ring = shapeOf(cut(-HX - 0.045, HB - 0.045, HX + 0.045, HT + 0.045, 0.085));
+    ring.holes.push(pathOf(cut(-HX, HB, HX, HT, 0.05).reverse()));
+    const ringM = extrude(ring, 0.012, 0.008, edgeMat);
+    ringM.position.z = 0.01;
+    lid.add(ringM);
+    // a groove line along the frame, inset from the outside
+    const groove = shapeOf(cut(L + 0.05, B + 0.05, R - 0.05, T - 0.05, 0.13));
+    groove.holes.push(pathOf(cut(L + 0.065, B + 0.065, R - 0.065, T - 0.065, 0.12).reverse()));
+    const grooveM = extrude(groove, 0.004, 0, darkMat);
+    grooveM.position.z = 0.0145;
+    lid.add(grooveM);
+    // the name plate on the top bar and the camera on the tab
+    const plate = shapeOf([[-0.5, -0.045], [0.5, -0.045], [0.56, 0.045], [-0.56, 0.045]]);
+    const plateM = extrude(plate, 0.008, 0.004, darkMat);
+    plateM.position.set(0, (HT + T) / 2 + 0.005, 0.012);
+    lid.add(plateM);
+    const lc = document.createElement('canvas'); lc.width = 512; lc.height = 48;
+    const lg = lc.getContext('2d');
+    lg.fillStyle = '#3dff8f'; lg.shadowColor = '#3dff8f'; lg.shadowBlur = 8;
+    lg.font = '700 26px Consolas, ui-monospace, monospace'; lg.textAlign = 'center'; lg.textBaseline = 'middle';
+    lg.fillText('REGANTO  //  SYSTEM  CORE', 256, 25);
+    const labelTex = new THREE.CanvasTexture(lc); labelTex.colorSpace = THREE.SRGBColorSpace;
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(0.92, 0.086), new THREE.MeshBasicMaterial({ map: labelTex, transparent: true, depthWrite: false }));
+    label.position.set(0, plateM.position.y, 0.026);
+    lid.add(label);
+    const cam = new THREE.Mesh(new THREE.CircleGeometry(0.026, 24), darkMat);
+    cam.position.set(0, T + TAB * 0.45, 0.0155);
+    lid.add(cam);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.012, 20), new THREE.MeshBasicMaterial({ color: 0x1d5a3a }));
+    lens.position.set(0, T + TAB * 0.45, 0.016);
+    lid.add(lens);
+    // rails down the sides (two slots each) and bolts in the cut corners
+    for (const sx of [-1, 1]) {
+      for (const off of [0.025, -0.025]) box(0.018, LID_H * 0.5, 0.006, darkMat, sx * (R - 0.11) + off, LID_H / 2 + 0.05, 0.0155, lid, 0);
+      for (const sy of [B + 0.15, T - 0.15]) {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.014, 6), edgeMat);
+        bolt.rotation.x = Math.PI / 2;
+        bolt.position.set(sx * (R - 0.15), sy, 0.02);
+        lid.add(bolt);
+      }
     }
-    for (let i = 0; i < 6; i++) {
-      for (const sx of [-1, 1]) box(0.05, 0.035, 0.01, rubber, sx * (0.75 + i * 0.09), -BASE_T / 2 - 0.01, BASE_D + 0.052, base, 0);
+    // heavy hinge blocks
+    for (const sx of [-1, 1]) box(0.5, 0.17, 0.17, frameMat, sx * (LID_W / 2 - 0.32), -0.02, -0.04, root, 0.03);
+
+    // ----- base -----
+    baseBody.visible = keys.visible = pad.visible = lip.visible = false;
+    const BD = BASE_D + 0.08, BH = BASE_T + 0.03;
+    // the body, drawn from above (shape y = towards the viewer), extruded downwards
+    const body = extrude(shapeOf([[-1.62, 0], [1.62, 0], [1.66, 0.05], [1.66, BD - 0.2], [1.46, BD], [-1.46, BD], [-1.66, BD - 0.2], [-1.66, 0.05]]), BH - 0.024, 0.012, frameMat);
+    body.rotation.x = Math.PI / 2;
+    body.position.y = -0.012;
+    base.add(body);
+    // keyboard tray and keys: a function row, four rows of 14, and the bottom row with a space bar
+    box(2.82, 0.006, 1.08, darkMat, 0, 0.001, 0.66, base, 0);
+    const KW = 0.17, KG = 0.026, x0 = -(14 * KW + 13 * KG) / 2 + KW / 2;
+    const rows = [];
+    for (let c = 0; c < 14; c++) rows.push([x0 + c * (KW + KG), 0.2, KW, 0.09]);                      // function row
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 14; c++) rows.push([x0 + c * (KW + KG), 0.36 + r * 0.17, KW, 0.145]);
+    const bottomZ = 0.36 + 4 * 0.17;
+    [[0, 1], [1, 1], [2, 1], [3, 6], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1]].forEach(([c, span]) => {
+      const w = span * KW + (span - 1) * KG;
+      rows.push([x0 + c * (KW + KG) - KW / 2 + w / 2, bottomZ, w, 0.145]);
+    });
+    const keyGeo2 = new THREE.BoxGeometry(1, 0.026, 1);
+    const keys2 = new THREE.InstancedMesh(keyGeo2, keyTop, rows.length);
+    const mm = new THREE.Matrix4();
+    rows.forEach(([x, z, w, d], i) => { mm.compose(new THREE.Vector3(x, 0.014, z), new THREE.Quaternion(), new THREE.Vector3(w, 1, d)); keys2.setMatrixAt(i, mm); });
+    base.add(keys2);
+    // the touchpad: a lighter bevelled rim round a dark pad
+    const padZ = 1.58, PW = 0.62, PD = 0.27;
+    const padRim = extrude(shapeOf(cut(-PW - 0.035, -PD - 0.035, PW + 0.035, PD + 0.035, 0.07)), 0.004, 0.006, edgeMat);
+    padRim.rotation.x = Math.PI / 2;
+    padRim.position.set(0, 0.006, padZ);
+    base.add(padRim);
+    const padTop = extrude(shapeOf(cut(-PW, -PD, PW, PD, 0.05)), 0.004, 0, new THREE.MeshStandardMaterial({ color: 0x1b201e, metalness: 0.5, roughness: 0.35, envMapIntensity: 0.5 }));
+    padTop.rotation.x = Math.PI / 2;
+    padTop.position.set(0, 0.0135, padZ);
+    base.add(padTop);
+    // angled bumpers on the front corners and blocks at the back corners
+    for (const sx of [-1, 1]) {
+      const bump = extrude(shapeOf([[0, 0], [0.26, 0], [0.26, 0.12], [0.12, 0.3], [0, 0.3]].map(([x, y]) => [sx * x, y])), BH + 0.03, 0.012, rubber);
+      bump.rotation.x = Math.PI / 2;
+      bump.position.set(sx * 1.5, 0.028, BD - 0.32);
+      base.add(bump);
+      box(0.24, BH + 0.05, 0.22, rubber, sx * 1.6, -BH / 2 + 0.01, 0.12, base, 0.04);
+      // vents along the sides
+      for (let i = 0; i < 5; i++) box(0.006, 0.03, 0.09, darkMat, sx * 1.665, -BH / 2, 0.6 + i * 0.13, base, 0);
     }
-    box(0.9, 0.012, 0.01, neon, 0, -BASE_T / 2 - 0.01, BASE_D + 0.056, base, 0);
-    // palm-rest plates either side of the touchpad
-    for (const sx of [-1, 1]) box(0.9, 0.012, 0.46, padMat, sx * 0.92, 0.002, 1.45, base, 0.01);
+    // front edge: grooves either side of the centre
+    for (let i = 0; i < 6; i++) for (const sx of [-1, 1]) box(0.05, 0.03, 0.008, darkMat, sx * (0.7 + i * 0.09), -BH / 2, BD + 0.012, base, 0);
   }
 
   /* ---------- State from home2.js ---------- */
