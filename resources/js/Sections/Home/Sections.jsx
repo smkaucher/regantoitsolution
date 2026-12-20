@@ -1,5 +1,7 @@
 /* The home page sections below the hero: the same markup as resources/views/home/*.blade.php, so the same CSS
    and behaviours apply. */
+import { useMemo, useState } from 'react';
+import { usePage } from '@inertiajs/react';
 import Icon from '../../Components/Icon';
 import { pad } from './serviceArt';
 
@@ -83,6 +85,8 @@ export function Services({ services }) {
 const WORK_TABS = [['All', 'All'], ['Web Development', 'Web Development'], ['Software', 'Software'], ['UI/UX Design', 'UI/UX Design'], ['Branding', 'Graphics & Branding']];
 
 export function Work({ projects, workOrder }) {
+    const { theme } = usePage().props;
+    if (theme && theme.key === 'doomsday') return <WorkReel projects={projects} workOrder={workOrder} />;
     return (
         <section className="block wk2 hm hm-work" data-wk2 data-order={JSON.stringify(workOrder)} data-replay data-threshold="0.12">
             <div className="hm-head">
@@ -102,6 +106,70 @@ export function Work({ projects, workOrder }) {
                         <span className="wk2-go"><Icon name="arrow-right" size="16" /></span>
                     </a>
                 ))}
+            </div>
+            <p className="wk2-more"><a className="btn btn-sm" href="/projects">View all projects <Icon name="arrow-circle" size="16" /></a></p>
+        </section>
+    );
+}
+
+/* Doomsday theme: the work as two moving rows (the top one runs right, the bottom one left, both stop on hover)
+   between two green lightning bolts that strike every few seconds. The tabs filter both rows. */
+const BOLT_TOP = 'M0 34 L70 30 L110 40 L170 22 L230 32 L290 18 L340 30 L410 24 L470 38 L530 20 L600 28 L650 16 L720 34 L790 26 L850 36 L910 22 L1000 30';
+const BOLT_TOP_B = 'M290 18 L310 4 L330 10 M650 16 L670 50 L700 46 M850 36 L875 54';
+const BOLT_BOT = 'M0 26 L60 36 L130 20 L180 34 L250 28 L320 40 L380 22 L440 30 L500 16 L560 34 L630 26 L690 40 L760 22 L820 30 L880 18 L940 32 L1000 24';
+const BOLT_BOT_B = 'M130 20 L150 6 L172 12 M500 16 L522 2 M760 22 L784 52 L806 48';
+function Bolt({ d, b, className }) {
+    return (
+        <svg className={'wr-bolt ' + className} viewBox="0 0 1000 56" preserveAspectRatio="none" aria-hidden="true">
+            <path className="wr-glow" d={d + ' ' + b} />
+            <path className="wr-core" d={d + ' ' + b} />
+        </svg>
+    );
+}
+function WorkReel({ projects, workOrder }) {
+    const [tag, setTag] = useState('All');
+    const rows = useMemo(() => {
+        const order = workOrder[tag] || [];
+        const list = projects.filter((p) => tag === 'All' || (p.tags || []).indexOf(tag) > -1)
+            .map((p) => ({ p, r: order.indexOf(p.slug) > -1 ? order.indexOf(p.slug) : 100 + p.i }))
+            .sort((a, z) => a.r - z.r).map((x) => x.p);
+        if (list.length < 6) return [list, list.slice().reverse()];
+        return [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2 === 1)];
+    }, [projects, workOrder, tag]);
+    const card = (p, k, copy) => (
+        <a key={p.slug + k} href={'/projects?open=' + p.slug} className="wr-card" tabIndex={copy ? -1 : undefined} aria-hidden={copy ? 'true' : undefined}>
+            <span className="wr-shot"><img src={p.cover} alt={copy ? '' : p.title} loading="lazy" draggable="false" /></span>
+            <span className="wk2-cap"><small>{p.category}</small><b>{p.title}</b></span>
+        </a>
+    );
+    return (
+        <section className="block wk2 hm hm-work wr" data-replay data-threshold="0.12">
+            <div className="hm-head">
+                <p className="hm-eb"><i></i>OUR WORK</p>
+                <h2 className="hm-h2">Recent work that <em>drives results.</em></h2>
+            </div>
+            <div className="wk2-tabs" role="tablist">
+                {WORK_TABS.map(([label, t]) => (
+                    <button key={t} type="button" role="tab" className={t === tag ? 'on' : ''} aria-selected={t === tag ? 'true' : 'false'} onClick={() => setTag(t)}>{label}</button>
+                ))}
+            </div>
+            <div className="wr-stage">
+                <Bolt d={BOLT_TOP} b={BOLT_TOP_B} className="is-top" />
+                {rows.map((row, r) => {
+                    if (!row.length) return null;
+                    // one half must be wider than the screen: repeat short rows; the second half is the seamless copy
+                    const half = [];
+                    while (half.length < 8) half.push(...row);
+                    return (
+                        <div className={'wr-row ' + (r === 0 ? 'to-right' : 'to-left')} key={tag + r} style={{ '--dur': half.length * 6 + 's' }}>
+                            <div className="wr-track">
+                                {half.map((p, k) => card(p, 'a' + k, k >= row.length))}
+                                {half.map((p, k) => card(p, 'b' + k, true))}
+                            </div>
+                        </div>
+                    );
+                })}
+                <Bolt d={BOLT_BOT} b={BOLT_BOT_B} className="is-bot" />
             </div>
             <p className="wk2-more"><a className="btn btn-sm" href="/projects">View all projects <Icon name="arrow-circle" size="16" /></a></p>
         </section>

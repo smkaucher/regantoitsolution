@@ -211,3 +211,33 @@ html[data-theme=doomsday] .svs-slab.on .svs-sf{background:linear-gradient(90deg,
 html[data-theme=doomsday] .svs-slab.on .svs-sr{background:#121815}
 html[data-theme=doomsday] .svs-slab.on .svs-tt,html[data-theme=doomsday] .svs-slab.on .svs-tn{color:#fff;text-shadow:0 0 10px rgba(61,255,143,.8),0 1px 3px #000}
 html[data-theme=doomsday] .svs-slab.on .svs-grid{opacity:.15}
+
+/* ---------- Our work (Doomsday): two moving rows between green lightning (markup: Sections.jsx WorkReel) ---------- */
+.wr-stage{position:relative;display:grid;gap:1.1rem;padding:2.6rem 0;margin:1.6rem calc(50% - 50vw) 0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.wr-row{overflow:hidden}
+.wr-track{display:flex;gap:1.1rem;width:max-content;animation:wr-left var(--dur,40s) linear infinite}
+.wr-row.to-right .wr-track{animation-name:wr-right}
+.wr-row:hover .wr-track{animation-play-state:paused}
+@keyframes wr-left{from{transform:translateX(0)}to{transform:translateX(calc(-50% - .55rem))}}
+@keyframes wr-right{from{transform:translateX(calc(-50% - .55rem))}to{transform:translateX(0)}}
+.wr-card{position:relative;display:block;flex:none;width:clamp(220px,22vw,330px);border-radius:12px;overflow:hidden;color:#fff;text-decoration:none;
+  background:#0b120e;box-shadow:0 0 0 1px rgba(61,255,143,.35),0 14px 30px -16px #000;transition:box-shadow .3s,transform .3s}
+.wr-card:hover{transform:translateY(-4px);box-shadow:0 0 0 1.5px #3dff8f,0 0 26px rgba(61,255,143,.45),0 14px 30px -16px #000}
+.wr-shot{display:block;aspect-ratio:16/10;overflow:hidden}
+.wr-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.wr-card:hover .wr-shot img{transform:scale(1.06)}
+.wr-card .wk2-cap{background:linear-gradient(180deg,transparent,rgba(3,8,6,.94))}
+.wr-card .wk2-cap small{color:#3dff8f}
+/* the lightning: drawn faint all the time, it strikes (bright flicker) every few seconds, top and bottom out of step */
+.wr-bolt{position:absolute;left:0;width:100%;height:56px;pointer-events:none;overflow:visible;opacity:.18;animation:wr-strike 7s linear infinite}
+.wr-bolt.is-top{top:-14px}
+.wr-bolt.is-bot{bottom:-14px;animation-delay:3.4s;animation-duration:8.5s}
+.wr-bolt path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.wr-glow{stroke:rgba(61,255,143,.55);stroke-width:9;filter:blur(5px)}
+.wr-core{stroke:#d9ffe8;stroke-width:2}
+@keyframes wr-strike{0%,84%,100%{opacity:.18}85%{opacity:1}86%{opacity:.3}87.5%{opacity:1}89%{opacity:.5}92%{opacity:.18}}
+@media (prefers-reduced-motion:reduce){
+  .wr-track,.wr-bolt{animation:none}
+  .wr-row{overflow-x:auto}
+}
