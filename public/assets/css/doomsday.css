@@ -13,21 +13,13 @@ html[data-theme=doomsday]{
 }
 html[data-theme=doomsday] body{background:transparent;color:var(--dd-text)}
 
-/* the ruins stay fixed behind every page; sections are see-through-dark over them */
+/* the hero picture stays fixed behind every page (darkened); sections are see-through-dark over it */
 html[data-theme=doomsday] body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
-  background:linear-gradient(180deg,rgba(5,11,8,.35),rgba(5,11,8,.72)),url(../img/doomsday/ruins.svg) 50% 100%/cover no-repeat}
-/* embers drifting up */
-html[data-theme=doomsday] body::after{content:"";position:fixed;inset:-10% 0 0;z-index:-1;pointer-events:none;opacity:.55;
-  background-image:radial-gradient(1.5px 1.5px at 12% 80%,#ff9a3c,transparent),radial-gradient(1px 1px at 28% 60%,#ffc26b,transparent),
-    radial-gradient(1.5px 1.5px at 47% 88%,#ff8a2a,transparent),radial-gradient(1px 1px at 66% 70%,#7dffb0,transparent),
-    radial-gradient(2px 2px at 83% 92%,#ff9a3c,transparent),radial-gradient(1px 1px at 91% 55%,#ffc26b,transparent),
-    radial-gradient(1.5px 1.5px at 6% 40%,#7dffb0,transparent),radial-gradient(1px 1px at 56% 35%,#ff8a2a,transparent);
-  background-size:100% 100%;animation:dd-embers 14s linear infinite}
-@keyframes dd-embers{from{transform:translateY(0)}to{transform:translateY(-10%)}}
+  background:linear-gradient(180deg,rgba(3,8,6,.5),rgba(3,8,6,.7)),#030806 url(../img/doomsday/hero-bg.webp) 50% 50%/cover no-repeat}
 
 /* sections that were white now let the ruins show through a dark veil */
 html[data-theme=doomsday] .svs,html[data-theme=doomsday] .hm,html[data-theme=doomsday] .hm-work,html[data-theme=doomsday] .hm-rev,
-html[data-theme=doomsday] .hm-why,html[data-theme=doomsday] .hm-faq,html[data-theme=doomsday] .h2-dock{background:rgba(5,11,8,.82)}
+html[data-theme=doomsday] .hm-why,html[data-theme=doomsday] .hm-faq,html[data-theme=doomsday] .h2-dock{background:rgba(5,11,8,.6)}
 
 /* ---------- header ---------- */
 html[data-theme=doomsday] .rg-hd .rg-in{background:linear-gradient(180deg,rgba(14,30,22,.92),rgba(6,14,10,.94));
@@ -122,7 +114,7 @@ html[data-theme=doomsday] input,html[data-theme=doomsday] textarea,html[data-the
 html[data-theme=doomsday] ::selection{background:rgba(46,232,122,.35);color:#fff}
 
 @media (prefers-reduced-motion:reduce){
-  html[data-theme=doomsday] body::after,html[data-theme=doomsday] .h2-bg::after{animation:none}
+  html[data-theme=doomsday] .h2-bg::after{animation:none}
 }
 
 /* logo: brushed silver with a faint green glow, on every bar state */

@@ -14,7 +14,7 @@
         @php
             $themeInfo = [
                 'basic' => 'The original light design: white and blue, office photo in the home page hero.',
-                'doomsday' => 'Dark and dramatic: storm-green ruins, lightning, embers, metal headings and glowing green buttons.',
+                'doomsday' => 'Dark and dramatic: storm picture behind every page, green lightning, metal headings, a rugged laptop and glowing green buttons.',
             ];
         @endphp
         <div class="ad-themes">
