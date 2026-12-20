@@ -39,7 +39,7 @@ html[data-theme=doomsday] .rg-hd .rg-quote{background:linear-gradient(180deg,#1d
 html[data-theme=doomsday] .rg-hd .rg-quote:hover{background:linear-gradient(180deg,#25934f,#14603a)}
 
 /* ---------- hero ---------- */
-html[data-theme=doomsday] .h2-bg{background:#0b1a12 url(../img/doomsday/ruins.svg) 50% 100%/cover no-repeat}
+html[data-theme=doomsday] .h2-bg{background:#0b1a12 url(../img/doomsday/hero-bg.webp) 50% 60%/cover no-repeat}
 html[data-theme=doomsday] .h2-bg::before{background:linear-gradient(90deg,rgba(5,11,8,.82) 0%,rgba(5,11,8,.55) 30%,rgba(5,11,8,.05) 58%,rgba(5,11,8,0) 70%),
   linear-gradient(180deg,rgba(5,11,8,0) 70%,rgba(5,11,8,.9))}
 html[data-theme=doomsday] .h2-sweep{background:linear-gradient(100deg,transparent,rgba(125,255,176,.12),transparent)}
