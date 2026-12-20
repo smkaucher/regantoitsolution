@@ -25,11 +25,12 @@ class SettingController extends Controller
         'tiktok' => 'nullable|url|max:255',
         'hero_subtitle' => 'nullable|string|max:400',
         'footer_text' => 'nullable|string|max:255',
+        'theme' => 'required|in:basic,doomsday', // App\Support\Theme::THEMES
     ];
 
     public function edit()
     {
-        return view('admin.settings', ['s' => Setting::allSettings(), 'fields' => array_keys(self::FIELDS)]);
+        return view('admin.settings', ['s' => Setting::allSettings(), 'fields' => array_keys(self::FIELDS), 'themes' => \App\Support\Theme::THEMES, 'theme' => \App\Support\Theme::current()]);
     }
 
     public function update(Request $request)

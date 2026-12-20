@@ -4,11 +4,12 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build && node scripts/build-css.mjs"
+        "build": "vite build && node scripts/build-css.mjs && node scripts/build-theme.mjs"
     },
     "devDependencies": {
         "@vitejs/plugin-react": "^6.3.0",
         "laravel-vite-plugin": "^3.2.1",
+        "postcss": "^8.5.35",
         "vite": "^8.4.0"
     },
     "dependencies": {

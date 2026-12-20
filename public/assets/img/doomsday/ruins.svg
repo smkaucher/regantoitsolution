@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice">
+  <!-- Doomsday theme background: storm sky, ruined gothic towers, green lightning and a portal glow. Original artwork. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1a12"/>
+      <stop offset=".45" stop-color="#12291d"/>
+      <stop offset=".75" stop-color="#0a1710"/>
+      <stop offset="1" stop-color="#050b08"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".62" cy=".38" r=".45">
+      <stop offset="0" stop-color="#3dff8f" stop-opacity=".35"/>
+      <stop offset=".4" stop-color="#1c8f4c" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#0b1a12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="portal" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#c8ffd9" stop-opacity=".9"/>
+      <stop offset=".25" stop-color="#3dff8f" stop-opacity=".55"/>
+      <stop offset=".6" stop-color="#14b85a" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#14b85a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b3a29"/>
+      <stop offset="1" stop-color="#0e1f16"/>
+    </linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14291d"/>
+      <stop offset="1" stop-color="#08130d"/>
+    </linearGradient>
+    <linearGradient id="near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1610"/>
+      <stop offset="1" stop-color="#030705"/>
+    </linearGradient>
+    <filter id="soft"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="bolt" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#glow)"/>
+
+  <!-- storm clouds -->
+  <g fill="#1e3a2b" opacity=".55" filter="url(#soft)">
+    <ellipse cx="300" cy="90" rx="380" ry="80"/>
+    <ellipse cx="900" cy="60" rx="460" ry="90"/>
+    <ellipse cx="1400" cy="120" rx="320" ry="85"/>
+    <ellipse cx="1050" cy="210" rx="300" ry="60" fill="#2a5a3f"/>
+  </g>
+
+  <!-- lightning -->
+  <g fill="none" stroke="#b6ffd0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" filter="url(#bolt)">
+    <path d="M1180 0 L1150 70 L1175 92 L1128 170 L1150 186 L1098 288"/>
+    <path d="M1150 70 L1205 118 L1192 160"/>
+    <path d="M1128 170 L1080 200" stroke-width="1.6"/>
+    <path d="M420 0 L440 60 L410 84 L452 150 L430 176 L462 240" stroke-width="1.8" opacity=".75"/>
+    <path d="M1480 40 L1460 110 L1490 130 L1450 210" stroke-width="1.6" opacity=".7"/>
+  </g>
+
+  <!-- far ruins: towers, spires, broken arches -->
+  <g fill="url(#far)">
+    <path d="M60 640 V420 l20-40 20 40 V360 h30 v-60 l14-50 14 50 v60 h30 V640 Z"/>
+    <path d="M250 640 V470 h40 v-70 l-8-20 h56 l-8 20 v70 h40 V640 h-24 V560 a32 32 0 0 0 -64 0 V640 Z"/>
+    <path d="M520 640 V380 l12-30 v-70 l22-80 22 80 v70 l12 30 V640 Z"/>
+    <path d="M610 640 V440 h26 l8 -24 8 24 h26 V640 Z"/>
+    <path d="M1250 640 V400 h30 v-80 l18-60 18 60 v80 h30 V640 Z"/>
+    <path d="M1370 640 V460 l30-60 30 60 V640 Z"/>
+    <path d="M1460 640 V420 h24 v-40 h40 v40 h24 V640 Z"/>
+  </g>
+
+  <!-- the great cathedral in the middle, with the portal under its arch -->
+  <g fill="url(#mid)">
+    <path d="M800 660 V330 l18-20 V200 l22-90 l22 90 v110 l18 20 V660 Z"/>
+    <path d="M930 660 V300 l16-26 V170 l26-110 l26 110 v104 l16 26 V660 Z"/>
+    <path d="M1080 660 V350 l14-18 V250 l20-70 l20 70 v82 l14 18 V660 Z"/>
+    <path d="M880 660 V420 h50 V660 Z"/>
+    <path d="M1030 660 V420 h50 V660 Z"/>
+    <path d="M880 430 Q 955 330 1030 430 Z"/>
+    <path d="M700 660 V470 l-10-24 h70 l-10 24 V660 h-14 V560 l-14-30 -14 30 V660 Z"/>
+    <path d="M1190 660 V500 l36-30 v-30 h20 v40 l20 20 V660 Z"/>
+  </g>
+  <ellipse cx="955" cy="540" rx="70" ry="110" fill="url(#portal)"/>
+  <ellipse cx="955" cy="540" rx="44" ry="80" fill="none" stroke="#7dffb0" stroke-width="2" opacity=".6"/>
+
+  <!-- broken colonnade, left and right -->
+  <g fill="url(#near)">
+    <path d="M0 900 V360 l40 -20 30 30 h40 l20 -30 50 10 V900 Z"/>
+    <path d="M180 900 V520 h24 l10 -18 10 18 h24 V900 Z"/>
+    <path d="M330 900 V560 a70 70 0 0 1 140 0 V900 h-26 V600 a44 44 0 0 0 -88 0 V900 Z"/>
+    <path d="M1600 900 V330 l-46 -24 -26 34 h-50 l-18 -26 -60 14 V900 Z"/>
+    <path d="M1360 900 V540 h-24 l-12 -22 -10 22 h-26 V900 Z"/>
+    <path d="M1120 900 V600 a70 70 0 0 1 140 0 V900 h-26 V630 a44 44 0 0 0 -88 0 V900 Z"/>
+  </g>
+
+  <!-- rubble ground with glowing cracks -->
+  <path d="M0 900 V720 l80 -20 60 18 90 -30 120 26 140 -14 110 20 160 -24 130 18 140 -20 150 22 120 -16 110 14 120 -20 70 10 V900 Z" fill="#040906"/>
+  <g fill="none" stroke="#3dff8f" stroke-width="1.6" stroke-linecap="round" opacity=".7" filter="url(#bolt)">
+    <path d="M520 760 l30 20 -10 26 40 22"/>
+    <path d="M980 740 l-24 30 18 18 -30 40"/>
+    <path d="M1260 770 l26 18 -8 24 30 16"/>
+  </g>
+
+  <!-- ground fog -->
+  <rect y="640" width="1600" height="260" fill="#163626" opacity=".35" filter="url(#soft)"/>
+</svg>

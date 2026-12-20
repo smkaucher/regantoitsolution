@@ -9,6 +9,30 @@
     @if($errors->any())<div class="ad-err">Please fix the highlighted fields below.</div>@endif
 
     <section class="ad-panel">
+        <h2>Website theme</h2>
+        <p class="ad-hint">How the public website looks. Switch back to Basic at any time to get the original design back, unchanged.</p>
+        @php
+            $themeInfo = [
+                'basic' => 'The original light design: white and blue, office photo in the home page hero.',
+                'doomsday' => 'Dark and dramatic: storm-green ruins, lightning, embers, metal headings and glowing green buttons.',
+            ];
+        @endphp
+        <div class="ad-themes">
+            @foreach($themes as $key => $label)
+                <label class="ad-theme">
+                    <input type="radio" name="theme" value="{{ $key }}" @checked(old('theme', $theme) === $key)>
+                    <span class="ad-theme-card">
+                        <span class="ad-theme-swatch is-{{ $key }}" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <strong>{{ $label }}</strong>
+                        <small>{{ $themeInfo[$key] ?? '' }}</small>
+                    </span>
+                </label>
+            @endforeach
+        </div>
+        @error('theme')<em class="ad-err">{{ $message }}</em>@enderror
+    </section>
+
+    <section class="ad-panel">
         <h2>Brand</h2>
         <div class="ad-grid">
             <label>Site name *<input type="text" name="site_name" value="{{ old('site_name', $s['site_name'] ?? '') }}">@error('site_name')<em>{{ $message }}</em>@enderror</label>

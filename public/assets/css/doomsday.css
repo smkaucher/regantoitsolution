@@ -1,0 +1,105 @@
+/* Doomsday theme (Admin > Site settings > Website theme), hand-written part.
+   scripts/build-theme.mjs puts this file after the generated dark-green copy of the site's colours, in
+   public/build/theme-doomsday.css. Everything here is scoped to html[data-theme=doomsday], so the Basic theme
+   never sees it. Look: storm-green ruins, lightning, embers, brushed-metal headings, glowing green frames. */
+
+html[data-theme=doomsday]{
+  --dd-bg:#050b08; --dd-panel:rgba(10,24,17,.78); --dd-panel-2:rgba(14,32,23,.9);
+  --dd-green:#2ee87a; --dd-green-2:#1fb85c; --dd-green-dim:rgba(46,232,122,.28);
+  --dd-text:#e4eee8; --dd-muted:#a3b8ac; --dd-line:rgba(46,232,122,.2);
+  --dd-metal:linear-gradient(180deg,#f4f7f5 0%,#c9d2cd 38%,#8e9a94 52%,#dfe6e2 70%,#9aa5a0 100%);
+  color-scheme:dark;
+  background:var(--dd-bg);
+}
+html[data-theme=doomsday] body{background:transparent;color:var(--dd-text)}
+
+/* the ruins stay fixed behind every page; sections are see-through-dark over them */
+html[data-theme=doomsday] body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(5,11,8,.35),rgba(5,11,8,.72)),url(../img/doomsday/ruins.svg) 50% 100%/cover no-repeat}
+/* embers drifting up */
+html[data-theme=doomsday] body::after{content:"";position:fixed;inset:-10% 0 0;z-index:-1;pointer-events:none;opacity:.55;
+  background-image:radial-gradient(1.5px 1.5px at 12% 80%,#ff9a3c,transparent),radial-gradient(1px 1px at 28% 60%,#ffc26b,transparent),
+    radial-gradient(1.5px 1.5px at 47% 88%,#ff8a2a,transparent),radial-gradient(1px 1px at 66% 70%,#7dffb0,transparent),
+    radial-gradient(2px 2px at 83% 92%,#ff9a3c,transparent),radial-gradient(1px 1px at 91% 55%,#ffc26b,transparent),
+    radial-gradient(1.5px 1.5px at 6% 40%,#7dffb0,transparent),radial-gradient(1px 1px at 56% 35%,#ff8a2a,transparent);
+  background-size:100% 100%;animation:dd-embers 14s linear infinite}
+@keyframes dd-embers{from{transform:translateY(0)}to{transform:translateY(-10%)}}
+
+/* sections that were white now let the ruins show through a dark veil */
+html[data-theme=doomsday] .svs,html[data-theme=doomsday] .hm,html[data-theme=doomsday] .hm-work,html[data-theme=doomsday] .hm-rev,
+html[data-theme=doomsday] .hm-why,html[data-theme=doomsday] .hm-faq,html[data-theme=doomsday] .h2-dock{background:rgba(5,11,8,.82)}
+
+/* ---------- header ---------- */
+html[data-theme=doomsday] .rg-hd .rg-in{background:linear-gradient(180deg,rgba(14,30,22,.92),rgba(6,14,10,.94));
+  border:1px solid var(--dd-line);box-shadow:0 0 0 1px rgba(0,0,0,.6),0 14px 40px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+html[data-theme=doomsday] .rg-hd .rg-lk{color:#d6e2db}
+html[data-theme=doomsday] .rg-hd .rg-lk:hover,html[data-theme=doomsday] .rg-hd .rg-lk.on{color:var(--dd-green);text-shadow:0 0 12px rgba(46,232,122,.55)}
+html[data-theme=doomsday] .rg-hd .rg-quote{background:linear-gradient(180deg,#1d7a45,#0f4a2a);border:1px solid #3dff8f;
+  box-shadow:0 0 0 3px rgba(5,11,8,.9),0 0 0 4px rgba(61,255,143,.45),0 0 18px rgba(46,232,122,.45)}
+html[data-theme=doomsday] .rg-hd .rg-quote:hover{background:linear-gradient(180deg,#25934f,#14603a)}
+
+/* ---------- hero ---------- */
+html[data-theme=doomsday] .h2-bg{background:#0b1a12 url(../img/doomsday/ruins.svg) 50% 100%/cover no-repeat}
+html[data-theme=doomsday] .h2-bg::before{background:linear-gradient(90deg,rgba(5,11,8,.82) 0%,rgba(5,11,8,.55) 30%,rgba(5,11,8,.05) 58%,rgba(5,11,8,0) 70%),
+  linear-gradient(180deg,rgba(5,11,8,0) 70%,rgba(5,11,8,.9))}
+html[data-theme=doomsday] .h2-sweep{background:linear-gradient(100deg,transparent,rgba(125,255,176,.12),transparent)}
+/* lightning flash over the hero every few seconds */
+html[data-theme=doomsday] .h2-bg::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 10%,rgba(160,255,200,.45),transparent 60%);opacity:0;animation:dd-flash 9s linear 3s infinite}
+@keyframes dd-flash{0%,90%,100%{opacity:0}91%{opacity:.9}92%{opacity:.1}93.5%{opacity:.7}96%{opacity:0}}
+
+/* brushed-metal titles */
+html[data-theme=doomsday] .h2-title b,html[data-theme=doomsday] .hm-h2,html[data-theme=doomsday] .ph-title,
+html[data-theme=doomsday] .page h1,html[data-theme=doomsday] .page h2{
+  background:var(--dd-metal);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.85)) drop-shadow(0 6px 14px rgba(0,0,0,.6))}
+html[data-theme=doomsday] .h2-title em,html[data-theme=doomsday] .hm-h2 em{background:none;-webkit-text-fill-color:currentColor;color:var(--dd-green);
+  text-shadow:0 0 18px rgba(46,232,122,.55);animation:none}
+html[data-theme=doomsday] .h2-sub{color:var(--dd-muted)}
+html[data-theme=doomsday] .h2-stats{border-top-color:var(--dd-line)}
+html[data-theme=doomsday] .h2-stats strong{color:var(--dd-green);text-shadow:0 0 14px rgba(46,232,122,.45)}
+html[data-theme=doomsday] .h2-stats small{color:var(--dd-muted)}
+html[data-theme=doomsday] .h2-ghost{color:var(--dd-text);border-bottom-color:var(--dd-green)}
+
+/* the glass service screens: dark armour glass with a green edge */
+html[data-theme=doomsday] .gbox{background:linear-gradient(165deg,rgba(18,48,32,.88),rgba(8,24,16,.9) 55%,rgba(4,12,8,.94));
+  border-color:rgba(61,255,143,.75);box-shadow:0 0 0 1px rgba(61,255,143,.2),0 22px 46px -20px rgba(0,0,0,.9),inset 0 0 26px rgba(46,232,122,.18)}
+html[data-theme=doomsday] .gbox::after{box-shadow:inset 0 0 0 1.5px rgba(140,255,190,.9),0 0 30px rgba(46,232,122,.85)}
+html[data-theme=doomsday] .cv:hover{border-color:#b6ffd0}
+
+/* ---------- buttons: bevelled metal frame, green core ---------- */
+html[data-theme=doomsday] .hm-btn,html[data-theme=doomsday] .svs-cta,html[data-theme=doomsday] .svx-go,html[data-theme=doomsday] .ctf-send,
+html[data-theme=doomsday] .bf-send,html[data-theme=doomsday] .btn:not(.ghost){
+  background:linear-gradient(180deg,#1f8a4c,#0e4a29);color:#eafff1;border:1px solid #3dff8f;
+  box-shadow:0 0 0 3px #0a120e,0 0 0 4px #6b7872,0 0 22px rgba(46,232,122,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+html[data-theme=doomsday] .hm-btn:hover,html[data-theme=doomsday] .svs-cta:hover,html[data-theme=doomsday] .btn:not(.ghost):hover{background:linear-gradient(180deg,#27a35b,#135d34)}
+html[data-theme=doomsday] .hm-btn span{background:#06100b;color:var(--dd-green)}
+
+/* ---------- cards and panels ---------- */
+html[data-theme=doomsday] .cf,html[data-theme=doomsday] .hm-why .hm-card,html[data-theme=doomsday] .faq-item,
+html[data-theme=doomsday] .pt-card,html[data-theme=doomsday] .svs-card{border-color:var(--dd-line)}
+
+/* eyebrows ("OUR SERVICES") glow a little */
+html[data-theme=doomsday] .hm-eb{color:var(--dd-green);text-shadow:0 0 10px rgba(46,232,122,.4)}
+
+/* the logo is white on the dark bar already; client logos turn light so they read on dark */
+html[data-theme=doomsday] .hm-logos img{filter:grayscale(1) brightness(0) invert(.85);opacity:.75}
+
+/* form fields */
+html[data-theme=doomsday] input,html[data-theme=doomsday] textarea,html[data-theme=doomsday] select{color-scheme:dark}
+html[data-theme=doomsday] ::selection{background:rgba(46,232,122,.35);color:#fff}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-theme=doomsday] body::after,html[data-theme=doomsday] .h2-bg::after{animation:none}
+}
+
+/* logo: brushed silver with a faint green glow, on every bar state */
+html[data-theme=doomsday] .rg-hd .rg-logo img,html[data-theme=doomsday] .ft img[src*="logo"]{filter:brightness(0) invert(.9) drop-shadow(0 0 6px rgba(46,232,122,.35))!important}
+
+/* pricing: outlined green buttons; the featured card's button is the solid dark one */
+html[data-theme=doomsday] .pr-btn{background:rgba(5,11,8,.6);border-color:var(--dd-green-2);color:var(--dd-green)}
+html[data-theme=doomsday] .pr-btn:hover{background:var(--dd-green-2);border-color:var(--dd-green);color:#04110a;box-shadow:0 0 18px rgba(46,232,122,.4)}
+html[data-theme=doomsday] .pr-card.is-featured .pr-btn{background:#06100b;border-color:#06100b;color:var(--dd-green)}
+html[data-theme=doomsday] .pr-card.is-featured .pr-btn:hover{background:#0b1a12;border-color:var(--dd-green)}
+
+/* Google map: night look */
+html[data-theme=doomsday] .map-frame iframe{filter:invert(.9) hue-rotate(180deg) saturate(.6) brightness(.9)}

@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
             'locale' => app()->getLocale(),
             'year' => (int) date('Y'),
             'aiChatUrl' => route('ai.chat'),
+            'theme' => ['key' => $theme = \App\Support\Theme::current(), 'css' => \App\Support\Theme::stylesheet($theme)], // see app.jsx applyTheme
         ]);
     }
 

@@ -1,5 +1,6 @@
+@php($theme = \App\Support\Theme::current())
 <!doctype html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" data-theme="{{ $theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -26,6 +27,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/site.css') }}?v={{ filemtime(public_path('assets/css/site.css')) }}">
     <link rel="stylesheet" href="{{ asset('assets/css/blade.css') }}?v={{ filemtime(public_path('assets/css/blade.css')) }}">
     @stack('head')
+    @include('partials.theme')
     @php
         // Texts the page scripts show. Scripts are not translated automatically, so their texts are looked up here.
         $jsText = ['Client', 'Category', 'Loading…',

@@ -13,10 +13,11 @@
     $seoImage = $meta['image'] ?? asset('assets/img/og-image.png');
     $seoUrl = url()->current();
     $bn = app()->getLocale() === 'bn';
+    $theme = \App\Support\Theme::current(); // Admin > Site settings > Website theme
     $css = fn ($f) => asset('assets/css/' . $f) . '?v=' . filemtime(public_path('assets/css/' . $f));
 @endphp
 <!doctype html>
-<html lang="{{ app()->getLocale() }}">
+<html lang="{{ app()->getLocale() }}" data-theme="{{ $theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -54,6 +55,7 @@
         <link rel="stylesheet" href="{{ $css('pricing.css') }}">
         <link rel="stylesheet" href="{{ $css('legal.css') }}">
     @endif
+    @include('partials.theme')
     @php
         // Texts the scripts show (the same list as layouts/app.blade.php), plus, for a Bangla visitor, the whole
         // English -> Bangla word list: React pages are translated in the browser (resources/js/lib/translate.js),

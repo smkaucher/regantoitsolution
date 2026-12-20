@@ -70,6 +70,12 @@ Notes:
 - Uploaded images are shrunk to at most 1600 px (team photos and logos 800 px) and stored in `storage/app/public`, served from `/storage/...`.
 - Only files uploaded through the admin are ever deleted by it. Images referenced by a full URL are left alone.
 
+## Website themes
+
+Admin > Site settings > **Website theme** picks how the public site looks: **Basic** (the original light design) or **Doomsday** (dark storm-green ruins, lightning, embers, metal headings, glowing green buttons). Switching back to Basic always shows the original design unchanged, because Basic loads no extra stylesheet.
+
+A theme other than Basic adds `data-theme="<key>"` to `<html>` and loads `public/build/theme-<key>.css`, which `npm run build` makes with `scripts/build-theme.mjs`: it copies every colour rule of the public stylesheets under `html[data-theme=doomsday]` with the colours turned dark and green (so new pages follow the theme by themselves), then adds the hand-written `public/assets/css/doomsday.css` (background art `public/assets/img/doomsday/ruins.svg`). The list of themes is `app/Support/Theme.php`.
+
 ## Going live checklist
 
 - `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain`, real DB credentials, a strong `ADMIN_PASSWORD`.
