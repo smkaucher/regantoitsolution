@@ -241,3 +241,9 @@ html[data-theme=doomsday] .svs-slab.on .svs-grid{opacity:.15}
   .wr-track,.wr-bolt{animation:none}
   .wr-row{overflow-x:auto}
 }
+
+/* ---------- FAQ and "Your turn": the ruins picture (as on the Services monitor) behind them, darkened ---------- */
+html[data-theme=doomsday] .hm-faq,html[data-theme=doomsday] .h2-dock{background:
+  linear-gradient(180deg,rgba(3,8,6,.92) 0%,rgba(3,8,6,.62) 22%,rgba(3,8,6,.62) 78%,rgba(3,8,6,.92) 100%),
+  linear-gradient(90deg,rgba(3,8,6,.55),transparent 60%),
+  #030806 url(/assets/img/doomsday/services-bg.webp) 50% 50%/cover no-repeat}
