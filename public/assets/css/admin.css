@@ -499,3 +499,21 @@ button.ad-badge:hover{filter:brightness(.96)}
 .ad-theme-swatch.is-basic i:nth-child(1){height:70%;background:#0f2236}.ad-theme-swatch.is-basic i:nth-child(2){height:45%;background:#0a7ba6}.ad-theme-swatch.is-basic i:nth-child(3){height:90%;background:#dcecf9}
 .ad-theme-swatch.is-doomsday{background:radial-gradient(ellipse at 70% 20%,rgba(61,255,143,.35),transparent 60%),linear-gradient(180deg,#12291d,#050b08)}
 .ad-theme-swatch.is-doomsday i:nth-child(1){height:85%;background:linear-gradient(180deg,#c9d2cd,#6b7872)}.ad-theme-swatch.is-doomsday i:nth-child(2){height:55%;background:#1f8a4c;box-shadow:0 0 10px #2ee87a}.ad-theme-swatch.is-doomsday i:nth-child(3){height:70%;background:#0c1a13;border:1px solid #3dff8f}
+
+/* site traffic */
+.tr-stat{display:block}
+.tr-day input[type=date]{font:inherit;font-size:.9rem;padding:.6rem .8rem;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:#fff;color:var(--text)}
+.tr-day .ad-btn{cursor:pointer}
+.tr-src{display:grid;grid-template-columns:1fr auto;gap:.35rem 1rem;align-items:center;padding:.6rem;margin:0 -.6rem;border-radius:12px;transition:background .15s}
+.tr-src:hover{background:#f3f7fa}.tr-src.on{background:var(--soft)}
+.tr-src span{display:grid}.tr-src small{color:var(--mute);font-weight:500}
+.tr-src em{font-style:normal;font-weight:800;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.tr-src i{grid-column:1/-1;height:5px;border-radius:999px;background:linear-gradient(var(--brand),var(--brand)) left/var(--w) 100% no-repeat #e6ecf0}
+.tr-help{margin-top:1rem;font-size:.88rem;line-height:1.6}
+.tr-help summary,.tr-pages summary{cursor:pointer;color:var(--brand);font-weight:600}
+.tr-help p{color:var(--mute);margin:.6rem 0}
+.tr-help code{display:block;padding:.7rem .85rem;border-radius:10px;background:var(--canvas);font-size:.82rem;overflow-wrap:anywhere;user-select:all}
+.tr-time{white-space:nowrap}
+.tr-pages{overflow-wrap:anywhere}.tr-pages ol{margin:.4rem 0 0 1.2rem}
+.tr-visits .ad-badge{display:inline-block;white-space:nowrap}
+@media (max-width:620px){.tr-stats{grid-template-columns:1fr 1fr}}

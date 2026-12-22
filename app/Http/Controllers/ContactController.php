@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ProjectRequest;
 use App\Models\Service;
+use App\Models\SiteVisit;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -52,9 +53,22 @@ class ContactController extends Controller
         unset($data['plan_id']);
 
         // a booked package fills the Budget column with the package's own price ("৳30,000", or "Custom quote")
-        ProjectRequest::create(($plan ? ['budget' => $plan->priceLabel()] : []) + $data + ['package' => $plan?->requestLabel(), 'status' => 'new', 'ip' => $request->ip()]);
+        $brief = ProjectRequest::create(($plan ? ['budget' => $plan->priceLabel()] : []) + $data + ['package' => $plan?->requestLabel(), 'status' => 'new', 'ip' => $request->ip()]);
+        $this->nameVisit($request, $brief);
 
         // the home page laptop sends the brief with fetch and stays on the page
         return $request->expectsJson() ? response()->json(['ok' => true]) : redirect()->to(route('contact') . '#brief')->with('brief_sent', true);
+    }
+
+    /** Tie the brief to the visit it was sent in, so Admin > Site traffic can show the visitor's name. */
+    private function nameVisit(Request $request, ProjectRequest $brief): void
+    {
+        try {
+            if (is_string($visitor = $request->cookie(SiteVisit::COOKIE))) {
+                SiteVisit::where('visitor_id', $visitor)->latest('last_seen_at')->latest('id')->first()?->update(['project_request_id' => $brief->id]);
+            }
+        } catch (\Throwable $e) {
+            report($e); // the brief is saved: a traffic problem must never show the visitor an error
+        }
     }
 }

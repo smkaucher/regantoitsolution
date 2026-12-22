@@ -75,6 +75,7 @@
     @viteReactRefresh
     @vite('resources/js/app.jsx')
     @include('partials.meta-pixel')
+    @include('partials.visit')
 </head>
 <body>
     @inertia

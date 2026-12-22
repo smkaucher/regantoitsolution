@@ -19,10 +19,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Any change to website content gets a new SiteVersion, so browser-cached sections are fetched fresh.
-        // Briefs, users and the like are not shown on the site, so they don't count.
+        // Briefs, visits, users and the like are not shown on the site, so they don't count.
         \Illuminate\Support\Facades\Event::listen(['eloquent.saved: *', 'eloquent.deleted: *'], function (string $event, array $payload) {
             $model = $payload[0] ?? null;
-            if ($model && !$model instanceof \App\Models\ProjectRequest && !$model instanceof \App\Models\User) {
+            if ($model && !$model instanceof \App\Models\ProjectRequest && !$model instanceof \App\Models\User && !$model instanceof \App\Models\SiteVisit) {
                 \App\Support\SiteVersion::bump();
             }
         });

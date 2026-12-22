@@ -21,7 +21,8 @@ Route::middleware(\App\Http\Middleware\HandleInertiaRequests::class)->group(func
     Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
 });
 // Old site link (ads, footer CTA): the free strategy call is booked from the contact page now.
-Route::permanentRedirect('/client/book-call', '/contact');
+// The query (utm_..., fbclid) goes along, so Admin > Site traffic still sees which ad it was.
+Route::get('/client/book-call', fn (\Illuminate\Http\Request $r) => redirect('/contact' . ($r->getQueryString() ? '?' . $r->getQueryString() : ''), 301));
 Route::get('/home2', [HomeController::class, 'home2'])->name('home2');
 Route::get('/_/home/{part}', [HomeController::class, 'section'])->whereIn('part', ['services', 'work', 'features', 'reviews', 'faq'])->name('home.section');
 Route::get('/_/services/{slug}', [PageController::class, 'serviceCards'])->name('services.cards');
@@ -38,6 +39,8 @@ Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']
 
 Route::get('/reviews', fn () => redirect(url('/') . '#reviews')); // someone opening the form's address
 Route::post('/reviews', [\App\Http\Controllers\TestimonialController::class, 'store'])->middleware('throttle:5,10')->name('reviews.store');
+// "visit": a counter of its own. Limits without a name share one count per IP, so page views would use up the contact form's 6.
+Route::post('/_/hello', [\App\Http\Controllers\VisitController::class, 'store'])->middleware('throttle:120,1,visit')->name('visit');
 Route::post('/ai-chat', [\App\Http\Controllers\AiChatController::class, 'send'])->middleware('throttle:40,1')->name('ai.chat');
 Route::post('/ai-chat/stream', [\App\Http\Controllers\AiChatController::class, 'stream'])->middleware('throttle:40,1')->name('ai.chat.stream');
 
@@ -54,6 +57,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->middleware('throttle:10,1')->name('profile.update');
         Route::put('profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'password'])->middleware('throttle:10,1')->name('profile.password');
         Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('traffic', [\App\Http\Controllers\Admin\TrafficController::class, 'index'])->name('traffic.index');
         Route::get('settings', [\App\Http\Controllers\Admin\SettingController::class, 'edit'])->name('settings');
         Route::resource('requests', \App\Http\Controllers\Admin\ProjectRequestController::class)->only(['index', 'show', 'update', 'destroy']);
         Route::patch('services/{service}/toggle', [\App\Http\Controllers\Admin\ServiceController::class, 'toggle'])->name('services.toggle');
