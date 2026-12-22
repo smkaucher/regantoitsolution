@@ -65,9 +65,9 @@
 
     <div class="hero-copy">
         <h1>
-            <span class="hl"><span data-a="line" style="--d:.17s">One studio.</span></span>
-            <span class="hl"><span data-a="line" style="--d:.29s">Every <em class="shine">digital</em></span></span>
-            <span class="hl"><span data-a="line" style="--d:.41s">possibility.</span></span>
+            <span class="hl"><span data-a="line" style="--d:.17s">Your Business,</span></span>
+            <span class="hl"><span data-a="line" style="--d:.29s">Our</span></span>
+            <span class="hl"><span data-a="line" style="--d:.41s"><em class="shine">Responsibility</em></span></span>
         </h1>
         <p data-a="up" style="--d:.53s">{{ $site['hero_subtitle'] ?? 'Software, UI/UX design, branding, marketing and cyber security for startups and growing companies.' }}</p>
         <div class="hero-cta" data-a="pop" style="--d:.65s">

@@ -33,7 +33,7 @@ class HomeController extends Controller
 
         return Inertia::render('Home', [
             'meta' => [
-                'title' => ($site['site_name'] ?? 'Reganto IT Solution') . ' – One studio. Every digital possibility.',
+                'title' => ($site['site_name'] ?? 'Reganto IT Solution') . ' – Your Business, Our Responsibility',
                 'description' => $site['tagline'] ?? '',
                 'jsonLd' => array_filter([
                     '@context' => 'https://schema.org',

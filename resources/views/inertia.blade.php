@@ -7,7 +7,7 @@
 @php
     $meta = $page['props']['meta'] ?? [];
     $siteName = $page['props']['site']['site_name'] ?? 'Reganto IT Solution';
-    $seoTitle = $meta['title'] ?? ($siteName . ' – One studio. Every digital possibility.');
+    $seoTitle = $meta['title'] ?? ($siteName . ' – Your Business, Our Responsibility');
     $seoDesc = Str::limit(strip_tags($meta['description'] ?? ($page['props']['site']['tagline'] ?? '')), 160);
     $seoDescLong = Str::limit(strip_tags($meta['description'] ?? ($page['props']['site']['tagline'] ?? '')), 200);
     $seoImage = $meta['image'] ?? asset('assets/img/og-image.png');

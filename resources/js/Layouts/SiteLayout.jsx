@@ -171,7 +171,7 @@ function Footer({ site, navServices, legalLinks = [], year }) {
                 <div className="ft-cols">
                     <div className="ft-brand">
                         <img src="/assets/img/logo.svg" alt="Reganto IT Solution" width="1232" height="232" />
-                        <p className="ft-tag">One studio.<br />Every digital<br />possibility.</p>
+                        <p className="ft-tag">Your Business,<br />Our<br />Responsibility</p>
                         <div className="ft-soc">
                             {soc.map(([n, ic, href]) => href && (
                                 <a key={ic} href={href} aria-label={n} title={n} target="_blank" rel="noreferrer"><Icon name={ic} /></a>

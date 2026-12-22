@@ -13,7 +13,7 @@ export default function Seo() {
     const { props } = usePage();
     const meta = props.meta || {};
     const siteName = props.site?.site_name || 'Reganto IT Solution';
-    const title = tr(meta.title || siteName + ' – One studio. Every digital possibility.');
+    const title = tr(meta.title || siteName + ' – Your Business, Our Responsibility');
     const desc = tr(meta.description || props.site?.tagline || '');
     const image = meta.image || window.location.origin + '/assets/img/og-image.png';
     const href = window.location.origin + window.location.pathname;

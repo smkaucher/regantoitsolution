@@ -13,9 +13,9 @@ export default function Hero({ site, year, heroServices, stats }) {
 
             <div className="h2-copy">
                 <h1 className="h2-title">
-                    <span><b>One studio.</b></span>
-                    <span><b>Every <em>digital</em></b></span>
-                    <span><b>possibility.</b></span>
+                    <span><b>Your Business,</b></span>
+                    <span><b>Our</b></span>
+                    <span><b><em>Responsibility</em></b></span>
                 </h1>
                 <p className="h2-sub">{site.hero_subtitle || 'Software, UI/UX design, branding, marketing and cyber security for startups and growing companies.'}</p>
                 <div className="h2-cta">

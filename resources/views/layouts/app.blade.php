@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', ($site['site_name'] ?? 'Reganto IT Solution') . ' – One studio. Every digital possibility.')</title>
+    <title>@yield('title', ($site['site_name'] ?? 'Reganto IT Solution') . ' – Your Business, Our Responsibility')</title>
     @php
-        $seoTitle = trim($__env->yieldContent('title')) ?: (($site['site_name'] ?? 'Reganto IT Solution') . ' – One studio. Every digital possibility.');
+        $seoTitle = trim($__env->yieldContent('title')) ?: (($site['site_name'] ?? 'Reganto IT Solution') . ' – Your Business, Our Responsibility');
         $seoDesc = trim($__env->yieldContent('description')) ?: ($site['tagline'] ?? '');
         $seoImage = trim($__env->yieldContent('og_image')) ?: asset('assets/img/og-image.png');
         $seoUrl = url()->current();

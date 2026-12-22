@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', ($site['site_name'] ?? 'Reganto IT Solution') . ' – One studio. Every digital possibility.')
+@section('title', ($site['site_name'] ?? 'Reganto IT Solution') . ' – Your Business, Our Responsibility')
 
 @push('head')
     {{-- A second version of the home page: kept out of search results so the real home page is the one indexed --}}
@@ -36,9 +36,9 @@
 
         <div class="h2-copy">
             <h1 class="h2-title">
-                <span><b>One studio.</b></span>
-                <span><b>Every <em>digital</em></b></span>
-                <span><b>possibility.</b></span>
+                <span><b>Your Business,</b></span>
+                <span><b>Our</b></span>
+                <span><b><em>Responsibility</em></b></span>
             </h1>
             <p class="h2-sub">{{ $site['hero_subtitle'] ?? 'Software, UI/UX design, branding, marketing and cyber security for startups and growing companies.' }}</p>
             <div class="h2-cta">
